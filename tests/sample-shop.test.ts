@@ -80,8 +80,8 @@ it("filters by category and searches names without spaces", async () => {
   expect(await find("", first.categoryId!)).toEqual(
     products.filter((p) => p.categoryId === first.categoryId),
   );
-  const { title } = first.detail.scenes[0];
-  expect(await find(title.slice(0, 2))).not.toEqual([]);
+  // 설명에 적은 향료 이름으로도 찾는다.
+  expect(await find(first.description.slice(0, 2))).toContainEqual(first);
   expect(await sampleCatalog.find("없는 상품")).toBeNull();
 });
 

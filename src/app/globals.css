@@ -331,7 +331,7 @@
   color: var(--muted-foreground);
   font: 400 14px var(--serif);
 }
-.ha-rooms li[style*="--offset:1"] .ha-rooms-side {
+.ha-rooms li[data-next] .ha-rooms-side {
   right: 0;
   left: auto;
 }
@@ -343,6 +343,7 @@
   position: relative;
   z-index: 2;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   margin-top: -66px;
   pointer-events: none;
@@ -356,11 +357,13 @@
   }
 }
 .ha-rooms-caption h2 {
+  display: grid;
+  align-items: end;
   text-shadow: 0 2px 30px rgb(20 10 4 / 0.55);
 }
 .ha-rooms-caption h2 .ha-latin {
   display: block;
-  font-size: clamp(56px, 8.4vw, 128px);
+  font-size: min(clamp(56px, 8.4vw, 128px), 100vw / (var(--letters) * 0.42));
   line-height: 1;
   letter-spacing: -0.035em;
   white-space: nowrap;
@@ -1484,7 +1487,10 @@
     padding: 0 20px;
   }
   .ha-rooms-caption h2 .ha-latin {
-    font-size: clamp(44px, 16vw, 68px);
+    font-size: min(68px, 16vw, (100vw - 44px) / (var(--letters) * 0.43));
+  }
+  .ha-rooms-caption h2 {
+    min-height: min(68px, 16vw);
   }
   .ha-rooms-caption p {
     gap: 12px;

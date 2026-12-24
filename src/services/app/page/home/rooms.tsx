@@ -59,6 +59,7 @@ export function Rooms({ products }: { products: ProductView[] }) {
             <li
               key={product.id}
               data-lit={lit || undefined}
+              data-next={offset === 1 || undefined}
               data-far={Math.abs(offset) > 3 || undefined}
               style={{ "--offset": offset } as CSSProperties}
             >
@@ -119,9 +120,15 @@ export function Rooms({ products }: { products: ProductView[] }) {
 function Caption({ product }: { product: ProductView }) {
   const bag = useAddToBag();
   const vial = vialOf(product);
+  const { latin } = splitName(product.name);
   return (
     <div className="ha-rooms-caption" aria-live="polite">
-      <h2>
+      {/* 이름이 길면 화면 너비에 맞게 글자를 줄인다. */}
+      <h2
+        style={
+          { "--letters": Math.max(latin.length, 1) } as CSSProperties
+        }
+      >
         <ScentName name={product.name} />
       </h2>
       <p>
