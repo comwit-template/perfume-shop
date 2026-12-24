@@ -140,7 +140,7 @@ it("refuses a detail page picture that was not uploaded", async () => {
     catalogRepository.save(
       {
         ...view,
-        detail: { ...view.detail, scenes: [{ image, title: "", text: "" }] },
+        detail: { ...view.detail, scenes: [{ image, label: "", title: "", text: "" }] },
       },
       "owner",
     ),

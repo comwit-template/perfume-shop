@@ -52,7 +52,11 @@ export const DetailPage: Story = {
       expect(adminCatalog.save).toHaveBeenCalledWith(
         expect.objectContaining({
           detail: expect.objectContaining({
-            scenes: [expect.objectContaining({ title: "새 제목" })],
+            scenes: [
+              expect.objectContaining({ title: "새 제목" }),
+              ...sample.detail.scenes.slice(1),
+            ],
+            room: sample.detail.room,
             table: sample.detail.table,
             swatches: sample.detail.swatches,
           }),

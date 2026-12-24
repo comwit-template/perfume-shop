@@ -1,301 +1,322 @@
 /**
  * 견본 상점의 내용. 연결하기 전에는 이 파일을 고치면 화면이 바뀌고, `pnpm seed:catalog` 가 그대로 DB 로 옮긴다.
- * 사진은 `public/sample/` 에 두고 확장자까지 적는다. 카테고리와 상품의 `id` 는 주소로도 쓰므로 영문 소문자, 숫자, 하이픈만 쓴다.
+ * 사진은 `public/sample/` 에 둔다. 향수 사진은 이름을 맞춘다(`library` 라면 `library-lit.webp`).
+ *   lit, dark: 불을 켠 방과 끈 방(2:3)   bottle, scene: 병 사진과 방에 놓은 병(4:5)
+ *   top, mid, base: 첫 향·중간 향·남는 향(4:5)   vial: 시향 병(2:3)
+ * 카테고리와 상품의 `id` 는 주소로도 쓰므로 영문 소문자, 숫자, 하이픈만 쓴다.
  */
-type Option = { name: string; values: string[] };
+import type { ScentTime, ScentWeather } from "@/lib/scent";
+
+type Note = [title: string, text: string];
 export type SampleItem = {
   id: string;
+  /** 영어 이름 뒤에 한글 이름을 적으면 영어를 크게, 한글을 작게 보여 준다. */
   name: string;
   category: string;
-  price: number;
-  description: string;
-  images: string[];
-  /** 옵션마다 값을 모두 곱해 SKU 를 만든다. 비우면 옵션 없는 상품 하나다. */
-  options?: Option[];
-  /** 품절로 보일 옵션 조합. 값을 `/` 로 잇는다. */
+  /** 시향 병, 작은 병, 큰 병 순서. 연결한 뒤에도 싼 것부터 나온다. */
+  prices: [vial: number, small: number, large: number];
+  /** 품절로 보일 크기. */
   soldOut?: string[];
-  /** 옵션 값에 붙이는 색과 사진. */
-  swatches?: { value: string; color?: string; image?: string }[];
-  scenes?: { image: string; title: string; text: string }[];
-  facts?: [name: string, value: string][];
-  table?: { title: string; columns: string[]; rows: string[][] };
+  /** 첫 줄은 카드에, 다음 줄부터 상세페이지에 나온다. */
+  description: string;
+  notes: [top: Note, mid: Note, base: Note];
+  /** 방에 놓은 병 사진이 있는지. 없으면 그 자리에 불 켠 방을 보여 준다. */
+  scene?: boolean;
+  room: {
+    number: string;
+    color: string;
+    times: ScentTime[];
+    weathers: ScentWeather[];
+    reason: string;
+  };
 };
 
-/** 견본 사진의 크기. 여기 없는 파일은 정사각형 상품 사진(1000×1000)으로 본다. */
+/** 사진 이름 끝에 따른 크기. 원본 비율과 같아야 화면에서 찌그러지지 않는다. */
 export const pictureSizes: Record<string, [width: number, height: number]> = {
-  "scene-kitchen.svg": [1200, 900],
-  "scene-desk.svg": [1200, 900],
-  "scene-living.svg": [1200, 900],
-  "scene-bag.svg": [1200, 900],
-  "section-desk.svg": [1200, 1500],
-  "banner-1.svg": [1920, 720],
-  "banner-2.svg": [1920, 720],
-  "banner-3.svg": [1920, 720],
+  lit: [1000, 1500],
+  dark: [1000, 1500],
+  vial: [800, 1200],
+  pc: [2000, 833],
 };
+export const defaultSize: [width: number, height: number] = [1040, 1300];
 
 export const categories = [
-  { id: "kitchen", name: "주방", image: "scene-kitchen.svg" },
-  { id: "desk", name: "문구", image: "scene-desk.svg" },
-  { id: "living", name: "생활", image: "scene-living.svg" },
-  { id: "bag", name: "가방", image: "scene-bag.svg" },
+  { id: "wood", name: "나무와 가죽", image: "library-mid.webp" },
+  { id: "green", name: "풀과 흙", image: "conservatory-mid.webp" },
+  { id: "flower", name: "꽃과 향신료", image: "corridor-mid.webp" },
+  { id: "clean", name: "비누와 린넨", image: "bath-mid.webp" },
 ];
 
 export const items: SampleItem[] = [
   {
-    id: "mug",
-    name: "데일리 머그컵",
-    category: "kitchen",
-    price: 14000,
-    description: "손에 편하게 잡히는 350ml 머그컵이에요.",
-    images: ["mug.svg", "mug-2.svg"],
-    options: [{ name: "색상", values: ["아이보리", "그린"] }],
-    swatches: [
-      { value: "아이보리", color: "#f7f5f0", image: "mug.svg" },
-      { value: "그린", color: "#7f9f8b", image: "mug-2.svg" },
-    ],
-    scenes: [
-      {
-        image: "scene-kitchen.svg",
-        title: "아침마다 꺼내 쓰는 컵",
-        text: "어떤 식탁에도 어울리는 차분한 두 가지 색이에요.",
-      },
-    ],
-    facts: [
-      ["소재", "도자기"],
-      ["용량", "350ml"],
-      ["세척", "식기세척기 사용 가능"],
-    ],
-    table: {
-      title: "크기",
-      columns: ["구분", "지름", "높이"],
-      rows: [["머그컵", "8.5cm", "9.5cm"]],
-    },
-  },
-  {
-    id: "plate",
-    name: "둥근 접시",
-    category: "kitchen",
-    price: 16000,
-    description: "한 끼를 담기 좋은 둥근 접시예요.",
-    images: ["plate.svg"],
-    options: [{ name: "크기", values: ["작은 접시", "큰 접시"] }],
-    facts: [["소재", "도자기"]],
-    table: {
-      title: "크기",
-      columns: ["구분", "지름"],
-      rows: [
-        ["작은 접시", "18cm"],
-        ["큰 접시", "25cm"],
+    id: "library",
+    name: "The Library 서재",
+    category: "wood",
+    prices: [6000, 68000, 158000],
+    description:
+      "흑후추, 묵은 종이, 담뱃잎\n벽마다 책이 꽂힌 방이에요. 안락의자에 앉으면 가죽 표지와 나무 선반 냄새가 천천히 올라와요. 마른 후추로 시작해 달큰한 담뱃잎으로 끝나요.",
+    notes: [
+      [
+        "흑후추와 카다멈",
+        "뚜껑을 열면 마른 후추가 먼저 와요. 코끝이 살짝 따끔해요.",
       ],
+      [
+        "시더우드와 묵은 종이",
+        "연필을 깎을 때 나던 나무 냄새예요. 오래 덮어 둔 책을 펼친 것 같아요.",
+      ],
+      [
+        "담뱃잎과 앰버",
+        "불을 붙이지 않은 담뱃잎은 의외로 달아요. 스웨터 소매에 이 냄새가 남아요.",
+      ],
+    ],
+    scene: true,
+    room: {
+      number: "203",
+      color: "#5a3a24",
+      times: ["낮", "저녁"],
+      weathers: ["비", "눈"],
+      reason: "책을 펴고 오래 앉아 있기 좋은 향이에요.",
     },
   },
   {
-    id: "bottle",
-    name: "가벼운 물병",
-    category: "kitchen",
-    price: 19000,
-    description: "가방에 넣고 다니기 좋은 500ml 물병이에요.",
-    images: ["bottle.svg", "bottle-2.svg"],
-    options: [{ name: "색상", values: ["블루", "코랄"] }],
-    soldOut: ["코랄"],
-    swatches: [
-      { value: "블루", color: "#8fb0c9", image: "bottle.svg" },
-      { value: "코랄", color: "#e4a58f", image: "bottle-2.svg" },
+    id: "conservatory",
+    name: "The Conservatory 온실",
+    category: "green",
+    prices: [6000, 66000, 152000],
+    description:
+      "토마토 잎, 무화과, 젖은 흙\n유리 천장 위로 비가 지나간 밤의 온실이에요. 손으로 잎을 비비면 나는 풋내가 먼저 오고, 뒤로 갈수록 화분 흙처럼 차분해져요.",
+    notes: [
+      ["토마토 잎과 베르가못", "줄기를 꺾었을 때 손가락에 묻는 풋내예요."],
+      [
+        "무화과",
+        "덜 익은 무화과를 반으로 가른 냄새예요. 우유처럼 부드럽고 조금 떫어요.",
+      ],
+      [
+        "베티버와 이끼",
+        "화분 밑에 고인 물과 마른 뿌리 냄새가 낮게 남아요.",
+      ],
     ],
-    facts: [
-      ["소재", "트라이탄"],
-      ["용량", "500ml"],
-    ],
+    scene: true,
+    room: {
+      number: "401",
+      color: "#434f2f",
+      times: ["아침", "낮"],
+      weathers: ["맑음", "비"],
+      reason: "창을 활짝 열어 둔 것처럼 풀 냄새가 나요.",
+    },
   },
   {
-    id: "notebook",
-    name: "줄 노트",
-    category: "desk",
-    price: 8000,
-    description: "펼치면 평평하게 놓이는 A5 줄 노트예요.",
-    images: ["notebook.svg", "notebook-2.svg"],
-    options: [{ name: "색상", values: ["오렌지", "네이비"] }],
-    swatches: [
-      { value: "오렌지", color: "#c96f4a", image: "notebook.svg" },
-      { value: "네이비", color: "#4f6f8f", image: "notebook-2.svg" },
+    id: "corridor",
+    name: "The Corridor 복도",
+    category: "flower",
+    prices: [6000, 72000, 162000],
+    description:
+      "핑크페퍼, 검붉은 장미, 밀랍\n두꺼운 카펫 때문에 발소리가 나지 않는 복도예요. 누가 지나갔는지 장미 향만 남아 있어요. 왁스로 닦은 마루 냄새가 끝까지 따라와요.",
+    notes: [
+      [
+        "핑크페퍼와 사프란",
+        "달고 매운 향신료가 먼저 와요. 코트를 벗기 전에 느끼는 냄새예요.",
+      ],
+      [
+        "검붉은 장미",
+        "활짝 핀 장미보다 하루 지난 장미에 가까워요. 조금 어둡고 진해요.",
+      ],
+      ["파촐리와 밀랍", "왁스 먹인 나무 바닥 냄새예요. 목도리에 오래 남아요."],
     ],
-    scenes: [
-      {
-        image: "scene-desk.svg",
-        title: "책상 위에 늘 두는 노트",
-        text: "하루를 적기 좋은 128쪽이에요.",
-      },
-    ],
-    facts: [
-      ["크기", "A5"],
-      ["쪽수", "128쪽"],
-    ],
+    scene: true,
+    room: {
+      number: "207",
+      color: "#5e2023",
+      times: ["저녁", "새벽"],
+      weathers: ["비", "바람"],
+      reason: "두꺼운 코트 안쪽에 뿌리기 좋은 향이에요.",
+    },
   },
   {
-    id: "pencil",
-    name: "연필 세 자루",
-    category: "desk",
-    price: 4500,
-    description: "부드럽게 써지는 2B 연필 세 자루예요.",
-    images: ["pencil.svg"],
-    facts: [
-      ["구성", "3자루"],
-      ["심", "2B"],
+    id: "bar",
+    name: "The Bar 바",
+    category: "wood",
+    prices: [6000, 68000, 158000],
+    description:
+      "오렌지 껍질, 체리, 가죽\n로비 옆에 의자가 둘뿐인 바예요. 마지막 손님이 두고 간 잔에 오렌지 껍질이 남아 있어요. 체리와 통카빈이 달게 이어지다가 가죽 의자 냄새로 끝나요.",
+    notes: [
+      [
+        "오렌지 껍질과 코냑",
+        "잔 위에서 껍질을 비틀 때 튀는 기름 냄새예요.",
+      ],
+      ["체리와 통카빈", "술에 절인 체리예요. 달지만 끝이 쌉쌀해요."],
+      [
+        "바닐라와 가죽",
+        "오래 앉은 가죽 의자에 바닐라가 스민 냄새예요.",
+      ],
     ],
+    room: {
+      number: "101",
+      color: "#74401d",
+      times: ["저녁", "새벽"],
+      weathers: ["눈", "비"],
+      reason: "마지막 잔을 앞에 둔 것처럼 달고 진해요.",
+    },
   },
   {
-    id: "lamp",
-    name: "책상 조명",
-    category: "desk",
-    price: 48000,
-    description: "눈부심 없이 은은하게 비추는 조명이에요.",
-    images: ["lamp.svg"],
-    facts: [
-      ["높이", "42cm"],
-      ["전구", "E26, 포함"],
+    id: "bath",
+    name: "The Bath 욕실",
+    category: "clean",
+    prices: [6000, 62000, 148000],
+    description:
+      "네롤리, 흰 비누, 캐시미어\n물을 막 잠근 욕실이에요. 타일에 김이 남아 있고 수건은 아직 말라 있어요. 꽃향기가 나는 비누로 씻은 것처럼 가볍게 시작해요.",
+    notes: [
+      [
+        "네롤리와 레몬 껍질",
+        "하얀 꽃과 레몬 껍질이 같이 와요. 첫인상이 가장 밝은 향이에요.",
+      ],
+      [
+        "흰 비누와 장미",
+        "포장을 막 벗긴 비누 냄새예요. 장미는 그 뒤에서 옅게 나요.",
+      ],
+      ["머스크와 캐시미어", "살에 가까이 대야 나는 냄새만 남아요."],
     ],
+    scene: true,
+    room: {
+      number: "305",
+      color: "#94866a",
+      times: ["아침", "저녁"],
+      weathers: ["맑음", "눈"],
+      reason: "막 씻고 나온 사람에게서 나는 냄새예요.",
+    },
   },
   {
-    id: "blanket",
-    name: "포근한 담요",
-    category: "living",
-    price: 39000,
-    description: "소파에 걸쳐 두기 좋은 도톰한 담요예요.",
-    images: ["blanket.svg", "blanket-2.svg"],
-    options: [{ name: "색상", values: ["베이지", "그레이"] }],
-    swatches: [
-      { value: "베이지", color: "#c9b79c", image: "blanket.svg" },
-      { value: "그레이", color: "#8da0a8", image: "blanket-2.svg" },
+    id: "laundry",
+    name: "The Laundry 세탁실",
+    category: "clean",
+    prices: [6000, 62000, 148000],
+    description:
+      "풋사과, 은방울꽃, 마른 시트\n지하 세탁실에는 늘 흰 시트가 걸려 있어요. 풋사과를 베어 문 듯 산뜻하게 시작해서, 볕에 마른 천 냄새로 남아요.",
+    notes: [
+      ["풋사과", "한 입 베어 문 자리에서 나는 냄새예요. 시고 맑아요."],
+      [
+        "은방울꽃과 린넨",
+        "다림질한 천 사이에 꽃을 끼워 둔 것 같아요.",
+      ],
+      ["머스크와 샌달우드", "갓 마른 셔츠의 목덜미 냄새예요."],
     ],
-    scenes: [
-      {
-        image: "scene-living.svg",
-        title: "거실에 두는 한 장",
-        text: "무릎을 덮기에도, 낮잠을 자기에도 넉넉해요.",
-      },
-    ],
-    facts: [
-      ["소재", "면 100%"],
-      ["크기", "130 × 170cm"],
-    ],
+    room: {
+      number: "B04",
+      color: "#66757d",
+      times: ["아침", "낮"],
+      weathers: ["맑음", "바람"],
+      reason: "갓 마른 셔츠를 꺼내 입은 것처럼 깨끗해요.",
+    },
   },
   {
-    id: "pot",
-    name: "작은 화분",
-    category: "living",
-    price: 22000,
-    description: "햇빛이 드는 창가에 두기 좋은 화분이에요.",
-    images: ["pot.svg"],
-    facts: [
-      ["소재", "토분"],
-      ["지름", "14cm"],
+    id: "rooftop",
+    name: "The Rooftop 옥상",
+    category: "green",
+    prices: [6000, 66000, 152000],
+    soldOut: ["큰 병"],
+    description:
+      "자몽, 세이지, 마른 나무\n야경보다 바람이 먼저 닿는 옥상이에요. 차가운 자몽과 소금기 있는 풀 냄새가 나고, 난간에 기대면 마른 나무 냄새가 올라와요.",
+    notes: [
+      ["자몽", "찬 자몽을 손으로 가른 듯 쌉쌀해요."],
+      [
+        "세이지와 바다 소금",
+        "바닷가 언덕에서 맡은 풀 냄새예요. 달지 않아요.",
+      ],
+      [
+        "떠내려온 나무",
+        "볕에 바랜 나무처럼 마르고 조금 짠 냄새예요.",
+      ],
     ],
+    room: {
+      number: "500",
+      color: "#2b3a4c",
+      times: ["저녁", "새벽"],
+      weathers: ["맑음", "바람"],
+      reason: "찬 공기를 마시러 나갈 때 어울려요.",
+    },
   },
   {
-    id: "clock",
-    name: "벽시계",
-    category: "living",
-    price: 32000,
-    description: "초침 소리가 나지 않는 벽시계예요.",
-    images: ["clock.svg"],
-    facts: [["지름", "28cm"]],
-  },
-  {
-    id: "tote",
-    name: "면 에코백",
-    category: "bag",
-    price: 18000,
-    description: "장 볼 때도, 가볍게 나갈 때도 편한 가방이에요.",
-    images: ["tote.svg", "tote-2.svg"],
-    options: [{ name: "색상", values: ["내추럴", "카키"] }],
-    swatches: [
-      { value: "내추럴", color: "#e9dfc9", image: "tote.svg" },
-      { value: "카키", color: "#5f6b5c", image: "tote-2.svg" },
+    id: "bedroom",
+    name: "The Bedroom 새벽 침실",
+    category: "flower",
+    prices: [6000, 72000, 162000],
+    description:
+      "배, 아이리스, 샌달우드\n커튼 틈이 막 파래지는 시간이에요. 이불은 흐트러져 있고 찻잔은 식었어요. 서늘한 배 향으로 시작해 분가루처럼 보송하게 끝나요.",
+    notes: [
+      ["배와 백차", "물기 많은 배와 식은 차예요. 조용하게 시작해요."],
+      ["아이리스와 우유", "분첩을 열었을 때 나는 보송한 냄새예요."],
+      [
+        "샌달우드와 캐시미어",
+        "베개에 얼굴을 묻었을 때 남는 나무 냄새예요.",
+      ],
     ],
-    facts: [["소재", "면 100%"]],
-  },
-  {
-    id: "pouch",
-    name: "지퍼 파우치",
-    category: "bag",
-    price: 12000,
-    description: "작은 물건을 모아 두는 파우치예요.",
-    images: ["pouch.svg"],
-    facts: [["크기", "22 × 14cm"]],
-  },
-  {
-    id: "backpack",
-    name: "매일 메는 배낭",
-    category: "bag",
-    price: 69000,
-    description: "노트북까지 들어가는 18L 배낭이에요.",
-    images: ["backpack.svg", "backpack-2.svg"],
-    options: [{ name: "색상", values: ["블루", "브라운"] }],
-    swatches: [
-      { value: "블루", color: "#5d7391", image: "backpack.svg" },
-      { value: "브라운", color: "#c58a4e", image: "backpack-2.svg" },
-    ],
-    scenes: [
-      {
-        image: "scene-bag.svg",
-        title: "출근길에도 주말에도",
-        text: "앞주머니에 자주 꺼내는 물건을 넣어 두세요.",
-      },
-    ],
-    facts: [
-      ["용량", "18L"],
-      ["무게", "620g"],
-    ],
+    room: {
+      number: "308",
+      color: "#6d5d65",
+      times: ["아침", "새벽"],
+      weathers: ["눈", "바람"],
+      reason: "아직 아무도 말을 꺼내지 않은 방 같은 향이에요.",
+    },
   },
 ];
 
-/** `category` 나 `product` 하나를 고르면 그 화면으로 이어진다. */
+/**
+ * `image` 가 세로 사진이면 PC에서 글 옆 절반에, 가로 사진이면 화면 가득 나온다.
+ * 가로 사진을 쓸 때는 `mobileImage` 에 휴대폰용 세로 사진을 따로 적는다.
+ */
 export const banners: {
   image: string;
+  mobileImage?: string;
   color: string;
   title: string;
   text: string;
-  category?: string;
-  product?: string;
+  href: string;
 }[] = [
   {
-    image: "banner-1.svg",
-    color: "#e9e4d9",
-    title: "매일 쓰는 물건부터",
-    text: "주방에 두고 자주 꺼내 쓰는 것들을 모았어요.",
-    category: "kitchen",
-  },
-  {
-    image: "banner-2.svg",
-    color: "#dfe5ea",
-    title: "책상을 새로 정리할 때",
-    text: "쓰고 그리고 비추는 문구를 골라보세요.",
-    category: "desk",
-  },
-  {
-    image: "banner-3.svg",
-    color: "#e2e8df",
-    title: "가볍게 메고 나가요",
-    text: "노트북까지 들어가는 18L 배낭이에요.",
-    product: "backpack",
+    image: "banner-set.webp",
+    color: "#1f130c",
+    title: "세 방을 골라 먼저 맡아 봐요",
+    text: "시향 병 세 개를 한 상자에 담아 보내요.",
+    href: "/samples",
   },
 ];
 
+/** 맨 앞 진열은 홈 첫 화면의 방이다. 불을 켠 방 사진이 있는 상품만 나온다. */
 export const sections: { title: string; image?: string; items: string[] }[] = [
   {
-    title: "주방에서 매일",
-    items: ["mug", "plate", "bottle", "pot"],
+    title: "불 켜진 방",
+    items: [
+      "library",
+      "conservatory",
+      "bath",
+      "corridor",
+      "rooftop",
+      "laundry",
+      "bar",
+      "bedroom",
+    ],
   },
   {
-    title: "책상 위의 한 벌",
-    image: "section-desk.svg",
-    items: ["lamp", "notebook", "pencil", "clock"],
+    title: "After dark 해가 지면 뿌리는 향",
+    items: ["library", "corridor", "bar", "rooftop"],
   },
   {
-    title: "나갈 때 챙겨요",
-    items: ["tote", "backpack", "pouch", "bottle"],
+    title: "Before noon 아침에 뿌리는 향",
+    items: ["bath", "laundry", "bedroom", "conservatory"],
   },
+];
+
+/** 향수를 팔 때 꼭 적는 정보. 패키지에 적은 내용으로 바꾼다. */
+export const legal: [name: string, value: string][] = [
+  ["종류", "향수"],
+  ["용량", "큰 병 00ml, 작은 병 00ml, 시향 병 0ml"],
+  ["사용 기한", "제조일과 개봉 후 사용 기간을 적어 주세요"],
+  ["전성분", "패키지에 적은 전성분을 그대로 적어 주세요"],
+  ["알레르기 유발 성분", "패키지에 표시한 성분 이름을 적어 주세요"],
+  ["화장품책임판매업자", "상호와 주소를 적어 주세요"],
+  ["제조국", "제조국을 적어 주세요"],
+  ["주의사항", "패키지에 적은 사용할 때의 주의사항을 적어 주세요"],
 ];
 
 export const detailNotice =
-  "견본 상품이에요. 그림, 가격, 재고를 실제 상품으로 바꿔주세요.";
+  "견본 상품이에요. 사진은 AI로 만들었어요. 향, 가격, 재고와 표시 정보를 실제 상품으로 바꿔주세요.";

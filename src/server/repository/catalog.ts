@@ -21,6 +21,7 @@ import {
   skus,
 } from "@/server/db/schema";
 import {
+  detailImages,
   optionKey,
   type CategoryInput,
   type ListFilter,
@@ -57,6 +58,8 @@ export async function findAll(
       ? or(
           like(products.name, `%${filter.search}%`),
           like(products.slug, `%${filter.search}%`),
+          // 향료 이름으로도 찾는다.
+          like(products.description, `%${filter.search}%`),
         )
       : undefined,
   );
@@ -147,7 +150,7 @@ export async function save(input: ProductInput, actorId: string) {
     }
     await ensureUploaded(tx, [
       ...input.images,
-      ...input.detail.scenes.map((scene) => scene.image),
+      ...detailImages(input.detail),
     ]);
     const data = {
       name: input.name,

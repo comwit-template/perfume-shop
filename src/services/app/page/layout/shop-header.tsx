@@ -1,7 +1,17 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Search, UserRound } from "lucide-react";
 import { useMobile } from "@comwit/ui";
-import { useCatalog } from "@/services/app/state/catalog";
+import { shopInfo } from "@/lib/shop-info";
+import { storefrontText as text } from "@/lib/ui-text";
+import { BagIcon } from "@/services/app/_components/bag-icon";
+
+const MENU = [
+  ["/products", text.pages.products],
+  ["/finder", text.pages.finder],
+  ["/samples", text.pages.samples],
+] as const;
 
 // Non-tab desktop routes have no mobile back bar. Keep their navigation in the group.
 export function DesktopShopNavigation() {
@@ -15,19 +25,38 @@ export function ShopHeader() {
 }
 
 function StoreNavigation({ showMenu }: { showMenu: boolean }) {
-  const home = useCatalog((s) => s.home.load()).data;
+  const path = usePathname();
   return (
-    <header className="shop-header">
-      <Link href="/" className="shop-wordmark">
-        {home?.name ?? "홈"}
-      </Link>
+    <header className="shop-header" data-menu={showMenu || undefined}>
       {showMenu && (
         <nav aria-label="쇼핑 메뉴">
-          <Link href="/products">전체 상품</Link>
-          <Link href="/cart">장바구니</Link>
-          <Link href="/account">내 계정</Link>
+          {MENU.map(([href, name]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? "page" : undefined}
+            >
+              {name}
+            </Link>
+          ))}
         </nav>
       )}
+      <Link href="/" className="shop-wordmark" aria-label={shopInfo.name}>
+        {shopInfo.englishName || shopInfo.name}
+      </Link>
+      <div className="ha-tools">
+        <Link href="/products#search" aria-label={text.searchProducts}>
+          <Search />
+        </Link>
+        <Link href="/account" aria-label={text.pages.account}>
+          <UserRound />
+        </Link>
+        {showMenu && (
+          <Link href="/cart" aria-label={text.pages.cart}>
+            <BagIcon />
+          </Link>
+        )}
+      </div>
     </header>
   );
 }

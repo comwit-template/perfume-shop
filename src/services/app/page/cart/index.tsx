@@ -1,17 +1,23 @@
 "use client";
 import Link from "next/link";
+import { X } from "lucide-react";
+import { formatMoney } from "@/lib/commerce";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
-import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
+import { ScentName } from "@/services/app/_components/scent-name";
+import { Stepper } from "@/services/app/_components/stepper";
 export default function Cart() {
   const me = useUser((s) => s.me.data);
   return (
-    <AppScreen bar="tab" title="장바구니">
-      <main className="shop-section">
-        <h1 className="shop-page-title">장바구니</h1>
+    <AppScreen>
+      <main className="shop-section ha-cart">
+        <h1 className="shop-page-title">
+          <ScentName name="Your bag 장바구니" />
+        </h1>
         {me ? (
           <CartItems userId={me.id} />
         ) : (
@@ -30,7 +36,8 @@ function CartItems({ userId }: { userId: string }) {
     busy: s.isSaving,
     actions: s.actions,
   }));
-  const cart = state.cart.data;
+  const hydrated = useHydrated();
+  const cart = hydrated ? state.cart.data : null;
   if (state.cart.isError)
     return (
       <Alert tone="destructive">
@@ -39,82 +46,100 @@ function CartItems({ userId }: { userId: string }) {
       </Alert>
     );
   if (!cart) return <p role="status">장바구니를 불러오는 중…</p>;
+  if (!cart.items.length)
+    return (
+      <div className="shop-empty">
+        <p>아직 담은 향이 없어요.</p>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/finder">향 찾기</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/products">향수 둘러보기</Link>
+          </Button>
+        </div>
+      </div>
+    );
   return (
     <>
       {state.error && <Alert tone="destructive">{state.error}</Alert>}
-      {cart.items.length === 0 ? (
-        <div className="shop-empty">
-          <p>장바구니가 비어 있어요.</p>
-          <Button asChild>
-            <Link href="/products">상품 둘러보기</Link>
-          </Button>
-        </div>
-      ) : (
-        <>
-          <ul className="shop-cart-list">
-            {cart.items.map((item) => (
-              <li key={item.skuId}>
-                {item.image && (
+      <div className="ha-cart-columns">
+        <ul className="shop-cart-list">
+          {cart.items.map((item) => (
+            <li key={item.skuId}>
+              {item.image && (
+                <Link href={`/products/${item.productId}`} tabIndex={-1}>
+                  <img
+                    src={item.image.thumb ?? item.image.url}
+                    width={item.image.width}
+                    height={item.image.height}
+                    alt=""
+                  />
+                </Link>
+              )}
+              <div>
+                <h2>
                   <Link href={`/products/${item.productId}`}>
-                    <img
-                      src={item.image.thumb ?? item.image.url}
-                      width={item.image.width}
-                      height={item.image.height}
-                      alt=""
-                    />
+                    <ScentName name={item.name} />
                   </Link>
+                </h2>
+                <p>
+                  {item.optionLabel} · {item.priceLabel}
+                </p>
+                {!item.purchasable && (
+                  <p className="text-destructive">품절 또는 구매 불가</p>
                 )}
-                <div>
-                  <h2>
-                    <Link href={`/products/${item.productId}`}>
-                      {item.name}
-                    </Link>
-                  </h2>
-                  <p>{item.optionLabel}</p>
-                  <strong>{item.priceLabel}</strong>
-                  {!item.purchasable && (
-                    <p className="text-destructive">품절 또는 구매 불가</p>
-                  )}
-                </div>
-                <Input
-                  aria-label={`${item.name} 수량`}
-                  type="number"
-                  min={1}
-                  max={Math.min(99, item.available)}
-                  value={item.quantity}
+                <Stepper
+                  label={`${item.name} 수량`}
+                  count={item.quantity}
+                  max={item.available}
                   disabled={state.busy}
-                  onChange={(event) => {
-                    const quantity = Number(event.target.value);
-                    if (
-                      Number.isInteger(quantity) &&
-                      quantity >= 1 &&
-                      quantity <= Math.min(99, item.available)
-                    )
-                      void state.actions.setQuantity(item.skuId, quantity);
-                  }}
+                  onChange={(quantity) =>
+                    void state.actions.setQuantity(item.skuId, quantity)
+                  }
                 />
-                <Button
-                  variant="ghost"
-                  disabled={state.busy}
-                  onClick={() => void state.actions.setQuantity(item.skuId, 0)}
-                >
-                  삭제
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <div className="shop-cart-total">
-            <strong>총 {cart.totalLabel}</strong>
-            {state.busy || cart.items.some((item) => !item.purchasable) ? (
-              <Button disabled>주문하기</Button>
-            ) : (
-              <Button asChild>
-                <Link href="/checkout">주문하기</Link>
+              </div>
+              <strong>{formatMoney(item.unitPrice * item.quantity)}</strong>
+              <Button
+                variant="plain"
+                size="none"
+                aria-label={`${item.name} ${item.optionLabel} 빼기`}
+                disabled={state.busy}
+                onClick={() => void state.actions.setQuantity(item.skuId, 0)}
+              >
+                <X />
               </Button>
-            )}
-          </div>
-        </>
-      )}
+            </li>
+          ))}
+        </ul>
+        <div className="shop-cart-total">
+          <dl>
+            <div>
+              <dt>상품</dt>
+              <dd>{formatMoney(cart.subtotal)}</dd>
+            </div>
+            <div>
+              <dt>배송비</dt>
+              <dd>
+                {cart.shippingFee ? formatMoney(cart.shippingFee) : "무료"}
+              </dd>
+            </div>
+            <div>
+              <dt>합계</dt>
+              <dd>{cart.totalLabel}</dd>
+            </div>
+          </dl>
+          {state.busy || cart.items.some((item) => !item.purchasable) ? (
+            <Button size="lg" disabled>
+              주문하기
+            </Button>
+          ) : (
+            <Button size="lg" asChild>
+              <Link href="/checkout">주문하기</Link>
+            </Button>
+          )}
+        </div>
+      </div>
     </>
   );
 }

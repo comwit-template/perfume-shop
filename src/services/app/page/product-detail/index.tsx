@@ -1,10 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { bottlePrice, splitDescription } from "@/lib/scent";
+import { ScentName } from "@/services/app/_components/scent-name";
 import { Purchase } from "./purchase";
+import { NextRooms } from "./next-rooms";
+import { Room } from "./room";
 import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
 
@@ -68,6 +72,7 @@ export default function ProductDetail({
       className="shop-detail"
       data-mobile={isMobile || undefined}
     >
+      <div className="ha-buy">
       <div className="shop-gallery" ref={gallery}>
         {images.map((image, index) => (
           <img
@@ -81,12 +86,25 @@ export default function ProductDetail({
         ))}
       </div>
       <section className="shop-product-info">
-        <h1>{product.name}</h1>
-        <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
+        <h1>
+          <ScentName name={product.name} />
+        </h1>
+        <p className="shop-price">{bottlePrice(product)}</p>
+        <p className="shop-description">
+          {product.detail.room.lit
+            ? splitDescription(product.description).lead
+            : product.description}
+        </p>
         {!isMobile && purchase}
       </section>
+      </div>
+      <Room product={product} />
       <Story detail={product.detail} />
+      {product.detail.room.lit && (
+        <Suspense>
+          <NextRooms productId={product.id} />
+        </Suspense>
+      )}
       {isMobile && purchase}
     </main>
   );

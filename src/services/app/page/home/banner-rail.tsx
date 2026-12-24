@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { storefrontText as text } from "@/lib/ui-text";
 import type { StorefrontView } from "@/lib/storefront";
@@ -43,6 +43,9 @@ export function BannerRail({
             href={banner.href}
             className="shop-banner"
             data-titled={banner.title ? true : undefined}
+            data-portrait={
+              banner.image.height > banner.image.width || undefined
+            }
             style={{ background: banner.color }}
           >
             {banner.title && (
@@ -51,37 +54,46 @@ export function BannerRail({
                 {banner.text && <span>{banner.text}</span>}
               </span>
             )}
-            <img
-              src={banner.image.url}
-              width={banner.image.width}
-              height={banner.image.height}
-              alt={banner.title ? "" : banner.alt}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
-            />
+            <picture>
+              {banner.mobileImage && (
+                <source
+                  media="(max-width: 768px)"
+                  srcSet={banner.mobileImage.url}
+                  width={banner.mobileImage.width}
+                  height={banner.mobileImage.height}
+                />
+              )}
+              <img
+                src={banner.image.url}
+                width={banner.image.width}
+                height={banner.image.height}
+                alt={banner.title ? "" : banner.alt}
+                loading="lazy"
+              />
+            </picture>
           </Link>
         ))}
       </div>
       {banners.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-background/95 text-foreground shadow-sm">
+        <div className="shop-banner-nav">
           <Button
-            variant="ghost"
-            size="icon"
+            variant="plain"
+            size="none"
             aria-label={text.previousBanner}
             onClick={() => step(-1)}
           >
-            <ChevronLeftIcon />
+            <ArrowLeft />
           </Button>
           <span aria-live="polite" className="text-caption tabular-nums">
             {current + 1} / {banners.length}
           </span>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="plain"
+            size="none"
             aria-label={text.nextBanner}
             onClick={() => step(1)}
           >
-            <ChevronRightIcon />
+            <ArrowRight />
           </Button>
         </div>
       )}

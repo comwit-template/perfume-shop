@@ -5,7 +5,13 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
-import type { ProductDetail, ProductInput } from "@/lib/commerce";
+import { Checkbox } from "@/lib/components/ui/checkbox";
+import {
+  SCENT_TIMES,
+  SCENT_WEATHERS,
+  type ProductDetail,
+  type ProductInput,
+} from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
 
 type Table = ProductDetail["table"];
@@ -41,10 +47,12 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { scenes, room, swatches, facts, table, notice } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
+  const updateRoom = (patch: Partial<ProductDetail["room"]>) =>
+    update({ room: { ...room, ...patch } });
   const optionValues = [
     ...new Set(
       draft.skus.flatMap((sku) => sku.options.map((option) => option.value)),
@@ -64,6 +72,19 @@ export function DetailEditor({
               className="h-28 w-auto rounded-control"
             />
             <div className="flex-1 space-y-2">
+              <Input
+                aria-label={`사진 ${index + 1} 작은 이름`}
+                placeholder="첫 향"
+                maxLength={20}
+                value={scene.label}
+                onChange={(event) =>
+                  update({
+                    scenes: replace(scenes, index, {
+                      label: event.target.value,
+                    }),
+                  })
+                }
+              />
               <Input
                 aria-label={`사진 ${index + 1} 제목`}
                 placeholder="제목"
@@ -122,12 +143,95 @@ export function DetailEditor({
         ))}
         <ImageField
           label="사진 추가"
-          helperText="위에서부터 순서대로 나옵니다. 최대 12장입니다."
+          helperText="첫 향, 중간 향, 남는 향 순서로 올리면 뒤로 갈수록 불빛이 낮아집니다. 최대 12장입니다."
           disabled={scenes.length >= 12}
           onImage={(image) =>
-            update({ scenes: [...scenes, { image, title: "", text: "" }] })
+            update({ scenes: [...scenes, { image, label: "", title: "", text: "" }] })
           }
         />
+      </Group>
+
+      <Group title="향이 있는 방">
+        <div className="flex flex-wrap gap-6">
+          {(["lit", "dark"] as const).map((kind) => {
+            const name = kind === "lit" ? "불 켠 방 사진" : "불 끈 방 사진";
+            const image = room[kind];
+            return (
+              <div key={kind} className="space-y-2">
+                {image && (
+                  <img
+                    src={image.thumb ?? image.url}
+                    width={image.width}
+                    height={image.height}
+                    alt={name}
+                    className="h-40 w-auto rounded-control"
+                  />
+                )}
+                <ImageField
+                  label={name}
+                  helperText={
+                    kind === "lit"
+                      ? "세로 2:3. 있어야 첫 화면과 향 찾기에 나옵니다."
+                      : "같은 자리에서 불만 끈 사진입니다."
+                  }
+                  onImage={(image) => updateRoom({ [kind]: image })}
+                />
+                {image && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => updateRoom({ [kind]: undefined })}
+                  >
+                    {name} 제거
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <TextField label="방 번호">
+            <Input
+              placeholder="203"
+              maxLength={8}
+              value={room.number}
+              onChange={(event) => updateRoom({ number: event.target.value })}
+            />
+          </TextField>
+          <TextField label="방의 색">
+            <Input
+              bare
+              type="color"
+              className="size-9 cursor-pointer rounded-control"
+              value={room.color ?? "#2a1a10"}
+              onChange={(event) => updateRoom({ color: event.target.value })}
+            />
+          </TextField>
+        </div>
+        <Choices
+          label="어울리는 시간"
+          options={SCENT_TIMES}
+          chosen={room.times}
+          onChange={(times) => updateRoom({ times })}
+        />
+        <Choices
+          label="어울리는 날씨"
+          options={SCENT_WEATHERS}
+          chosen={room.weathers}
+          onChange={(weathers) => updateRoom({ weathers })}
+        />
+        <TextField
+          label="향 찾기 한 줄"
+          helperText="결과에서 “비 오는 저녁에 어울려요.” 뒤에 이어집니다."
+        >
+          <Input
+            placeholder="책을 펴고 오래 앉아 있기 좋은 향이에요."
+            maxLength={80}
+            value={room.reason}
+            onChange={(event) => updateRoom({ reason: event.target.value })}
+          />
+        </TextField>
       </Group>
 
       <Group title="옵션별 색과 사진">
@@ -282,6 +386,39 @@ export function DetailEditor({
         />
       </TextField>
     </div>
+  );
+}
+
+function Choices<T extends string>({
+  label,
+  options,
+  chosen,
+  onChange,
+}: {
+  label: string;
+  options: readonly T[];
+  chosen: T[];
+  onChange(chosen: T[]): void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap items-center gap-4">
+      <legend className="mb-2 text-label">{label}</legend>
+      {options.map((option) => (
+        <label key={option} className="flex items-center gap-2">
+          <Checkbox
+            checked={chosen.includes(option)}
+            onCheckedChange={(checked) =>
+              onChange(
+                options.filter((value) =>
+                  value === option ? checked === true : chosen.includes(value),
+                ),
+              )
+            }
+          />
+          {option}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

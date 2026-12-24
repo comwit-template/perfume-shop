@@ -2566,7 +2566,7 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/(top-level)/account/page.tsx",
+      "file": "src/app/(app)/(detail)/account/page.tsx",
       "path": "/account",
       "intercepted": false
     },
@@ -2646,6 +2646,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/finder/page.tsx",
+      "path": "/finder",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
       "intercepted": false
@@ -2663,6 +2668,11 @@
     {
       "file": "src/app/(app)/(detail)/products/[id]/page.tsx",
       "path": "/products/[id]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/samples/page.tsx",
+      "path": "/samples",
       "intercepted": false
     },
     {

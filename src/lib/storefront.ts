@@ -20,6 +20,8 @@ export const storefrontSchema = z.object({
     .array(
       z.object({
         image: imageSchema,
+        /** 휴대폰에서 보여 줄 세로 사진. 비우면 위 사진을 쓴다. */
+        mobileImage: imageSchema.optional(),
         alt: z.string().trim().min(1).max(160),
         href: storefrontHref,
         enabled: z.boolean(),

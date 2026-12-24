@@ -51,8 +51,8 @@ export function CheckoutSection() {
       </div>
     );
   return (
-    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
+    <section className="ha-checkout">
+      <h1 className="shop-page-title">주문서</h1>
       <OrderLines items={items} shippingFee={shipping} />
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>

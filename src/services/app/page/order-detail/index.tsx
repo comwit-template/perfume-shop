@@ -1,5 +1,6 @@
 "use client";
 import { useOrders } from "@/services/app/state/orders";
+import { ScentName } from "@/services/app/_components/scent-name";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
 export { OrderDetailSkeleton } from "./skeleton";
@@ -25,12 +26,11 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </p>
     );
   return (
-    <main className="shop-section">
+    <main className="shop-section ha-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
-      <p>
+      <p className="mb-8 text-body leading-relaxed text-soft-foreground">
         {order.number} · {order.createdLabel}
-      </p>
-      <p className="mt-3">
+        <br />
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
       <ul className="shop-cart-list">
@@ -42,11 +42,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
                 width={item.image.width}
                 height={item.image.height}
                 alt=""
-                className="w-20"
               />
             )}
             <div>
-              <h2>{item.name}</h2>
+              <h2>
+                <ScentName name={item.name} />
+              </h2>
               <p>
                 {item.optionLabel} · {item.quantity}개
               </p>
@@ -55,7 +56,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           </li>
         ))}
       </ul>
-      <dl className="my-8 grid gap-3">
+      <dl className="ha-order-sum my-10">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>

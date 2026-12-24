@@ -27,40 +27,496 @@
   }
 }
 
-/* Storefront layout only. Data and all imagery come from the administrator. */
+/* ── 가게 테마 ── 색은 담배잎 갈색, 크림, 호박색 불빛 셋만 쓴다. */
+:root {
+  --canvas: #f4ebdc;
+  --canvas-raised: #f9f2e6;
+  --canvas-overlay: #f9f2e6;
+  --surface-subtle: #eadfcb;
+  --fill: #e3d5bd;
+  --fill-strong: #d8c7aa;
+  --ink: #21150d;
+  --ink-soft: #4b392b;
+  --ink-muted: #725c49;
+  --ink-subtle: #9a846e;
+  --brand: #2a1a10;
+  --brand-foreground: #f6ecda;
+  --brand-strong: #4a2d1a;
+  --brand-ink: #2a1a10;
+  --brand-surface: #eadfcb;
+  --line: #d9c9ae;
+  --line-strong: #a89274;
+  --radius: 2px;
+  --card-radius: 0px;
+  --sheet-radius: 14px;
+  --pill-radius: 2px;
+  --display-font: "Ibarra Real Nova", "Noto Serif KR Variable", serif;
+  --success: #6c7444;
+  --glass-tint: #f9f2e6;
+  --glass-opacity: 0.7;
+  --glass-veil: #f4ebdc;
+  --glass-panel-tint: #f9f2e6;
+  --glass-panel-opacity: 0.97;
+  --glass-dense-opacity: 0.98;
+  --glass-frosted-panel-opacity: 0.97;
+  --glass-split-cool: transparent;
+  --glass-split-warm: transparent;
+  /* 이 가게에서만 쓰는 값 */
+  --night: #1b110b;
+  --night-raised: #2a1a10;
+  --cream: #f4ebdc;
+  --amber: #e2a24c;
+  --latin: "Ibarra Real Nova", "Noto Serif KR Variable", serif;
+  --serif: "Noto Serif KR Variable", serif;
+  --edge: max(20px, calc((100vw - 1320px) / 2));
+}
+/* 어두운 구간. 안쪽 글자, 선, 단추가 크림색으로 바뀐다. */
+.ha-night,
+.shop-header,
+.shop-footer,
+.ha-rooms,
+.ha-room,
+.ha-finder-entry,
+.shop-banner {
+  --background: var(--night);
+  --foreground: var(--cream);
+  --muted-foreground: #b9a48c;
+  --border: rgb(244 235 220 / 0.2);
+  --input: rgb(244 235 220 / 0.45);
+  --primary: var(--cream);
+  --primary-foreground: var(--night);
+  --primary-strong: #fff8ea;
+  --brand-strong: #fff8ea;
+  --accent: rgb(244 235 220 / 0.1);
+  --secondary: rgb(244 235 220 / 0.1);
+  --ring: var(--amber);
+  color: var(--cream);
+}
+[data-slot="bottom-nav"] {
+  --glass-tint: var(--night);
+  --glass-opacity: 0.9;
+  --glass-edge: rgb(244 235 220 / 0.14);
+  --glass-drop: rgb(226 162 76 / 0.2);
+  --foreground: var(--cream);
+  --pill-radius: 14px;
+}
+
+[data-slot="app-bar"] {
+  --pill-radius: 999px;
+}
+
+:is(.shop-home, .ha-finder, .ha-samples, .shop-detail, .shop-section, .shop-footer) {
+  word-break: keep-all;
+}
+
+.ha-latin {
+  font-family: var(--latin);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.ha-korean {
+  display: inline-block;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ── 머리글과 아래 정보 ── */
 .shop-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1280px) / 2));
-  padding-top: calc(18px + env(safe-area-inset-top));
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  padding: calc(10px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left));
+  background: var(--night);
 }
 [data-pwa-install-banner] + .shop-header {
-  padding-top: 14px;
+  padding-top: 10px;
+}
+.shop-header[data-menu] {
+  grid-template-columns: 1fr auto 1fr;
+  padding: 18px var(--edge) 16px;
 }
 .shop-wordmark {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font: italic 400 28px/1.2 var(--latin);
+  letter-spacing: -0.02em;
+}
+.shop-header[data-menu] .shop-wordmark {
+  font-size: 40px;
 }
 .shop-header nav {
   display: flex;
-  gap: 32px;
+  gap: 30px;
   font-size: 14px;
 }
+.shop-header nav a {
+  padding: 8px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.shop-header nav a:is(:hover, [aria-current]) {
+  border-color: var(--amber);
+}
+.ha-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-right: -10px;
+}
+.ha-tools > a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+}
+.ha-tools svg {
+  width: 21px;
+  stroke-width: 1.4;
+}
+.ha-bag {
+  position: relative;
+  display: grid;
+}
+.ha-bag b {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: var(--night);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+.shop-footer {
+  padding: 72px var(--edge) 48px;
+  background: var(--night);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.shop-footer > strong {
+  display: block;
+  font: italic 400 clamp(68px, 14.5vw, 216px) / 0.95 var(--latin);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.shop-footer > div {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 32px;
+  margin-top: 56px;
+  color: var(--muted-foreground);
+}
+.shop-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 4px 24px;
+  color: var(--cream);
+  font-size: 14px;
+}
+.shop-footer small {
+  display: block;
+  margin-top: 28px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* ── 방 사진: 끈 방 위에 켠 방을 겹친다 ── */
+.ha-room-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background: #0e0805;
+}
+.ha-room-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.ha-room-photo .ha-lit {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.ha-room-photo[data-dim] .ha-lit {
+  opacity: 1;
+  filter: brightness(0.24) saturate(0.6);
+  transition: filter 0.6s ease;
+}
+:is([data-lit], .ha-results li) .ha-room-photo .ha-lit {
+  opacity: 1;
+  filter: none;
+  animation: ha-switch-on 0.9s ease-out;
+}
+@keyframes ha-switch-on {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.75;
+  }
+  22% {
+    opacity: 0.2;
+  }
+  34% {
+    opacity: 0.85;
+  }
+  42% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ── 첫 화면 ── */
 .shop-home {
-  max-width: 1440px;
-  margin: auto;
+  background: var(--canvas);
+}
+.ha-rooms {
+  --h: clamp(400px, calc(100dvh - 372px), 780px);
+  --w: calc(var(--h) * 2 / 3);
+  --gap: 16px;
+  position: relative;
+  overflow: clip;
+  padding-bottom: 32px;
+  background: var(--night);
+}
+.ha-rooms > ul {
+  position: relative;
+  height: var(--h);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.ha-rooms > ul:active {
+  cursor: grabbing;
+}
+.ha-rooms li {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  height: var(--h);
+  transform: translateX(calc(var(--offset) * (var(--w) + var(--gap))));
+  transition:
+    transform 0.8s cubic-bezier(0.22, 0.8, 0.24, 1),
+    box-shadow 0.8s;
+}
+.ha-rooms li[data-lit] {
+  z-index: 1;
+  box-shadow: 0 0 140px 10px rgb(226 150 62 / 0.26);
+}
+/* 끝에서 끝으로 건너가는 방은 보이지 않는 곳에서 자리를 옮긴다. */
+.ha-rooms li[data-far] {
+  visibility: hidden;
+}
+.ha-rooms li a,
+.ha-rooms li .ha-room-photo {
+  display: block;
+  height: 100%;
+}
+.ha-rooms li:not([data-lit]) a:hover .ha-lit {
+  opacity: 0.35;
+}
+.ha-rooms-side {
+  position: absolute;
+  top: calc(100% + 58px);
+  left: 0;
+  color: var(--muted-foreground);
+  font: 400 14px var(--serif);
+}
+.ha-rooms li[style*="--offset:1"] .ha-rooms-side {
+  right: 0;
+  left: auto;
+}
+.ha-rooms-side b {
+  margin-left: 6px;
+  font: 400 14px var(--font-sans);
+}
+.ha-rooms-caption {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  margin-top: -66px;
+  pointer-events: none;
+  text-align: center;
+  animation: ha-rise 0.8s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@keyframes ha-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.ha-rooms-caption h2 {
+  text-shadow: 0 2px 30px rgb(20 10 4 / 0.55);
+}
+.ha-rooms-caption h2 .ha-latin {
+  display: block;
+  font-size: clamp(56px, 8.4vw, 128px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.ha-rooms-caption h2 .ha-korean {
+  display: none;
+}
+.ha-rooms-caption p {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 16px;
+}
+.ha-rooms-caption p b {
+  font-weight: 500;
+  color: var(--amber);
+}
+.ha-rooms-caption > div {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  pointer-events: auto;
+}
+.ha-rooms-nav {
+  position: absolute;
+  bottom: 32px;
+  right: var(--edge);
+  z-index: 3;
+  display: flex;
+}
+.ha-rooms-nav button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border);
+}
+.ha-rooms-nav button + button {
+  border-left: 0;
+}
+.ha-rooms-nav svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.2;
+}
+
+/* ── 상품 줄 ── */
+.shop-section {
+  width: 100%;
+  padding: 88px var(--edge) 24px;
+}
+.ha-rooms + .shop-section {
+  padding-top: 52px;
+}
+.shop-section > h2,
+.shop-page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin-bottom: 36px;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+:is(.shop-section > h2, .shop-page-title) .ha-latin {
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+:is(.shop-section > h2, .shop-page-title) .ha-latin ~ .ha-korean {
+  font-size: 18px;
+}
+.shop-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 20px;
+}
+.shop-section-photo {
+  grid-column: span 2;
+  grid-row: span 2;
+  overflow: hidden;
+}
+.shop-section-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ha-card {
+  display: grid;
+}
+.ha-card-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+.ha-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ha-card-photo .ha-card-room {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 62%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+@media (hover: hover) {
+  .ha-card:hover .ha-card-room {
+    opacity: 1;
+  }
+}
+.ha-card strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 400;
+}
+.ha-card strong .ha-latin {
+  font-size: 29px;
+  line-height: 1.1;
+}
+.ha-card strong .ha-latin ~ .ha-korean {
+  font-size: 14px;
+}
+.ha-card-lead {
+  margin-top: 6px;
+  color: var(--soft-foreground);
+  font-size: 14px;
+}
+.ha-card-price {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ── 배너 ── */
+.shop-home > section:has(> .shop-banners) {
+  margin-top: 88px;
 }
 .shop-banners {
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 .shop-banner {
+  position: relative;
   flex: 0 0 100%;
   scroll-snap-align: start;
 }
@@ -68,188 +524,445 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 480px;
-  object-fit: contain;
-}
-/* 문구가 있는 배너. 높이를 낮게 잡아 카테고리와 상품이 첫 화면에 함께 들어오게 한다. */
-.shop-banner[data-titled] {
-  position: relative;
-}
-.shop-banner[data-titled] img {
-  height: min(360px, 34vw);
+  max-height: 640px;
   object-fit: cover;
-  object-position: right 85%;
+}
+.shop-banner[data-portrait] img {
+  width: 58%;
+  height: 640px;
+  margin-left: auto;
+  object-position: 50% 82%;
 }
 .shop-banner-text {
   position: absolute;
-  inset: 0 45% 0 max(20px, calc((100% - 1280px) / 2));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  color: #222;
+  z-index: 1;
+  top: 50%;
+  left: var(--edge);
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+  transform: translateY(-50%);
 }
 .shop-banner-text strong {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+  font: 400 44px/1.3 var(--serif);
+  text-wrap: balance;
+  letter-spacing: -0.04em;
   word-break: keep-all;
 }
-.shop-categories {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  padding: 22px max(20px, calc((100% - 1280px) / 2));
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+.shop-banner-text span {
+  font-size: 16px;
 }
-.shop-categories a {
+.shop-banner-nav {
+  position: absolute;
+  right: var(--edge);
+  bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  color: var(--cream);
+  font-size: 14px;
+}
+.shop-banner-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.shop-banner-nav svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.3;
+}
+
+/* ── 홈의 향 찾기 ── */
+.ha-finder-entry {
+  margin-top: 96px;
+  padding: 88px var(--edge);
+  background: var(--night);
+}
+.ha-finder-entry h2,
+.ha-finder h1,
+.ha-samples h1 {
+  display: grid;
+  gap: 14px;
+}
+:is(.ha-finder-entry h2, .ha-finder h1, .ha-samples h1) .ha-latin {
+  margin-left: -0.06em;
+  font-size: clamp(46px, 6.4vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+:is(.ha-finder-entry h2, .ha-finder h1, .ha-samples h1) > span {
+  font: 400 24px/1.4 var(--serif);
+  letter-spacing: -0.03em;
+}
+.ha-finder-entry > p {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.ha-finder-entry ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+.ha-finder-entry li a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.ha-finder-entry li img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.ha-finder-entry li a:hover img {
+  transform: scale(1.04);
+}
+.ha-finder-entry li span {
+  display: block;
+  padding-top: 12px;
+  font: 400 20px var(--serif);
+}
+
+.shop-categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 88px var(--edge);
+}
+.shop-categories a {
+  display: grid;
+  gap: 14px;
+  font: 400 20px var(--serif);
+  letter-spacing: -0.02em;
 }
 .shop-categories img {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
 }
-.shop-section {
-  width: 100%;
-  max-width: 1320px;
-  margin: auto;
-  padding: 32px 20px;
+
+/* ── 향수 목록 ── */
+.ha-list-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--border);
 }
-.shop-section > h2 {
-  font-size: 24px;
-  font-weight: 650;
-  margin-bottom: 24px;
+.shop-filters {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.shop-page-title {
-  font-size: 28px;
-  font-weight: 650;
-  margin-bottom: 28px;
-}
-.shop-product-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 20px;
-}
-.shop-section-photo {
-  grid-column: span 2;
-  grid-row: span 2;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-.shop-section-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.shop-footer {
-  max-width: 1320px;
-  margin: 32px auto 0;
-  padding: 28px 20px 40px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  line-height: 1.7;
+.shop-filters a {
+  flex-shrink: 0;
+  padding: 14px 0;
+  border-bottom: 2px solid transparent;
   color: var(--muted-foreground);
+  font-size: 15px;
+}
+.shop-filters a[aria-current] {
+  border-color: var(--foreground);
+  color: var(--foreground);
 }
 .shop-search {
   display: flex;
-  gap: 12px;
-  margin-bottom: 28px;
-  max-width: 560px;
+  flex: 0 1 240px;
+  align-items: center;
 }
-.shop-detail {
+.shop-search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  background: none;
+  font-size: 16px;
+  outline: none;
+}
+.shop-search input::placeholder {
+  color: var(--muted-foreground);
+}
+.shop-search:focus-within {
+  box-shadow: 0 2px 0 var(--foreground);
+}
+.shop-search button {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 64px;
-  max-width: 1280px;
-  margin: auto;
-  padding: 40px 24px 80px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+}
+.shop-search svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.4;
+}
+
+/* ── 향수 상세 ── */
+.ha-buy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 1fr);
+  gap: 72px;
+  padding: 40px 0 56px;
 }
 .shop-gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-left: var(--edge);
 }
 .shop-gallery img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.shop-gallery img:first-child {
+  grid-column: 1 / -1;
+}
+.shop-product-info {
+  position: sticky;
+  top: 40px;
+  align-self: start;
+  padding-right: var(--edge);
 }
 .shop-product-info h1 {
-  font-size: 28px;
-  font-weight: 650;
+  font: 400 30px/1.2 var(--serif);
+  letter-spacing: -0.03em;
+}
+.shop-product-info h1 .ha-latin {
+  display: block;
+  margin: 0 0 14px -4px;
+  font-size: clamp(56px, 5.6vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.shop-product-info h1 .ha-latin ~ .ha-korean {
+  font-size: 20px;
 }
 .shop-price {
-  margin-top: 18px;
-  font-size: 22px;
-  font-weight: 600;
+  margin-top: 28px;
+  font-size: 20px;
+  font-weight: 500;
 }
 .shop-description {
-  white-space: pre-line;
-  line-height: 1.8;
-  margin-top: 28px;
+  margin-top: 8px;
   color: var(--soft-foreground);
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-line;
 }
-.shop-story {
-  grid-column: 1 / -1;
+.shop-options {
   display: grid;
-  gap: 56px;
-  width: 100%;
-  max-width: 860px;
-  margin: 0 auto;
+  gap: 24px;
+  margin-top: 36px;
 }
-.shop-story img {
+.shop-options legend {
+  margin-bottom: 10px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.ha-sizes {
+  border-top: 1px solid var(--border);
+}
+.ha-sizes button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  text-align: left;
+}
+.ha-sizes button::before {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  content: "";
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+/* 고른 크기에 불이 켜진다. */
+.ha-sizes button[aria-pressed="true"]::before {
+  border-color: var(--amber);
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgb(226 162 76 / 0.28);
+}
+.ha-sizes button b {
+  margin-left: auto;
+  font-weight: 500;
+}
+.ha-sizes button:disabled {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+.ha-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.ha-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ha-total strong {
+  font-size: 24px;
+  font-weight: 500;
+}
+.ha-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+}
+.ha-stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.ha-stepper button:disabled {
+  opacity: 0.3;
+}
+.ha-stepper output {
+  min-width: 28px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ha-stepper svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+}
+.shop-purchase-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ha-try,
+.ha-added a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ha-try {
+  color: var(--soft-foreground);
+  font-size: 14px;
+}
+.ha-added {
+  font-size: 14px;
+}
+.ha-room {
+  padding: 104px var(--edge) 112px;
+  background: linear-gradient(
+    var(--room, var(--night-raised)),
+    var(--night) 62%
+  );
+}
+.ha-room-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  align-items: end;
+  gap: 88px;
+}
+.ha-room-number {
+  display: block;
+  font-size: clamp(110px, 15vw, 220px);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+.ha-room-intro p {
+  max-width: 25em;
+  margin-top: 48px;
+  font: 300 22px/1.9 var(--serif);
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+.ha-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 112px;
+}
+.ha-notes img {
   width: 100%;
   height: auto;
-  border-radius: var(--radius-card);
-  margin-bottom: 20px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.ha-notes small {
+  display: block;
+  margin-top: 20px;
+  color: var(--amber);
+  font-size: 14px;
+}
+.ha-notes h2 {
+  margin-top: 6px;
+  font: 400 24px/1.35 var(--serif);
+  letter-spacing: -0.03em;
+}
+.ha-notes p {
+  max-width: 24em;
+  margin-top: 10px;
+  color: #d8c6ad;
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+.shop-story {
+  display: grid;
+  gap: 48px;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 96px 20px 0;
 }
 .shop-story h2 {
-  font-size: 22px;
-  font-weight: 650;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
+  font: 400 24px var(--serif);
+  letter-spacing: -0.03em;
 }
 .shop-story table {
   width: 100%;
   border-collapse: collapse;
 }
 .shop-story :is(th, td) {
-  padding: 12px 8px;
+  padding: 14px 8px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   white-space: nowrap;
 }
+.shop-story dl {
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.6;
+}
 .shop-story dl > div {
-  display: flex;
-  gap: 24px;
-  padding: 12px 0;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 20px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
 .shop-story dt {
-  flex: 0 0 96px;
   color: var(--muted-foreground);
 }
-.shop-options {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 32px;
+.shop-story-notice {
+  color: var(--muted-foreground);
+  font-size: 13px;
 }
-.shop-options legend {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-.shop-purchase-actions {
-  display: flex;
-  gap: 12px;
-}
-.shop-purchase-actions > * {
-  flex: 1;
+.ha-next {
+  padding-bottom: 96px;
 }
 /* Give sticky actions a full-height parent even on a short product.
    The action row owns the bottom inset and reserves its own space in flow. */
@@ -262,156 +975,890 @@
   flex: 1;
   flex-direction: column;
 }
-.shop-detail[data-mobile] {
-  width: 100%;
-  gap: 0;
-  margin: 0 auto;
-  padding: 0;
-}
 .shop-buy-bar {
   position: sticky;
   bottom: 0;
-  margin-top: auto;
-  flex: none;
   z-index: var(--z-appbar);
   display: flex;
-  justify-content: space-between;
+  flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  margin-top: auto;
+  padding: 10px max(20px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  border-top: 1px solid var(--border);
   background: var(--background);
+  font-size: 17px;
+  font-weight: 500;
+}
+.shop-buy-bar button {
+  min-width: 190px;
+}
+
+/* ── 향 찾기 ── */
+.ha-night {
+  background: var(--night);
+}
+.ha-finder {
+  min-height: calc(100dvh - 84px);
+  padding: 24px var(--edge) 72px;
+}
+.ha-trail {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.ha-trail a {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.ha-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 88px;
+}
+.ha-window {
+  position: relative;
+  width: 100%;
+  max-width: calc((100dvh - 190px) * 0.8);
+  aspect-ratio: 4 / 5;
+  justify-self: end;
+}
+.ha-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.ha-window img[data-shown] {
+  opacity: 1;
+}
+.ha-question ul {
+  margin-top: 48px;
+  border-top: 1px solid var(--border);
+}
+.ha-question li a {
+  display: block;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  font: 400 30px/1.3 var(--serif);
+  transition:
+    padding 0.35s,
+    color 0.2s;
+}
+.ha-question li a:is(:hover, :focus-visible) {
+  padding-left: 18px;
+  color: var(--amber);
+}
+.ha-doors ul {
+  display: flex;
+  gap: 8px;
+  height: min(560px, calc(100dvh - 380px));
+  min-height: 380px;
+  margin-top: 40px;
+}
+.ha-doors li {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.7s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.ha-doors li a {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.ha-doors .ha-room-photo {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.ha-doors .ha-room-photo img {
+  object-position: 56% 60%;
+}
+.ha-doors strong {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+  right: 8px;
+  font-weight: 400;
+}
+.ha-doors strong .ha-latin {
+  display: none;
+}
+.ha-doors strong .ha-korean {
+  font-size: 17px;
+}
+.ha-doors li:is(:hover, :focus-within) {
+  flex-grow: 3.4;
+}
+.ha-doors li:is(:hover, :focus-within, :active) .ha-lit {
+  opacity: 1;
+  filter: none;
+}
+.ha-results ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 44px;
+}
+.ha-results li {
+  background: var(--room, var(--night-raised));
+}
+.ha-results li a {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+.ha-results .ha-room-photo {
+  aspect-ratio: 1;
+}
+.ha-results .ha-room-photo img {
+  object-position: 50% 70%;
+}
+.ha-results li:nth-child(2) .ha-lit {
+  animation-delay: 0.35s;
+  animation-fill-mode: backwards;
+}
+.ha-results li:nth-child(3) .ha-lit {
+  animation-delay: 0.7s;
+  animation-fill-mode: backwards;
+}
+.ha-results li a > span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 24px 26px;
+}
+.ha-results strong {
+  font-weight: 400;
+}
+.ha-results strong .ha-latin {
+  margin-right: 8px;
+  font-size: 38px;
+  line-height: 1;
+}
+.ha-results em {
+  color: #eadbc3;
+  font-size: 14px;
+  font-style: normal;
+}
+.ha-results li a > span:last-child > span {
+  margin-top: 8px;
+  font: 400 17px/1.7 var(--serif);
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+.ha-results b {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.ha-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+}
+.ha-results-actions > a:last-child {
+  padding: 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── 시향 세트 ── */
+.ha-samples {
+  padding: 56px var(--edge) 96px;
+}
+.ha-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 72px;
+  margin-top: 48px;
+}
+.ha-tray {
+  position: sticky;
+  top: 32px;
+  padding: 20px;
+  background: var(--night);
+}
+.ha-tray ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ha-tray li > * {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  color: var(--cream);
+}
+.ha-tray li > span {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(244 235 220 / 0.18);
+  background: #120b06;
+}
+.ha-tray li > span .ha-latin {
+  color: rgb(244 235 220 / 0.35);
+  font-size: 56px;
+}
+.ha-tray li img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ha-switch-on 0.8s ease-out;
+}
+.ha-tray li button .ha-latin {
+  position: absolute;
+  bottom: 36px;
+  left: 14px;
+  font-size: 23px;
+}
+.ha-tray li button .ha-korean {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  font-size: 14px;
+}
+.ha-tray li button svg {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.3;
+}
+.ha-tray > button {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--cream);
+  color: var(--night);
+}
+.ha-keys {
+  border-top: 1px solid var(--border);
+}
+.ha-keys button {
+  display: grid;
+  grid-template-columns: 1fr auto 36px;
+  align-items: center;
+  gap: 2px 16px;
+  width: 100%;
+  padding: 16px 4px 16px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    padding 0.3s;
+}
+.ha-keys strong {
+  font-weight: 400;
+}
+.ha-keys strong .ha-latin {
+  margin-right: 8px;
+  font-size: 28px;
+  line-height: 1.1;
+}
+.ha-keys button > span {
+  grid-row: 2;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.ha-keys button > :is(b, svg) {
+  grid-row: 1 / 3;
+}
+.ha-keys b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.ha-keys svg {
+  width: 20px;
+  height: 20px;
+  justify-self: center;
+  stroke-width: 1.4;
+}
+.ha-keys button[aria-pressed="true"] {
+  padding-left: 18px;
+  background: var(--room, var(--night-raised));
+  color: var(--cream);
+}
+.ha-keys button[aria-pressed="true"] > span {
+  color: inherit;
+}
+.ha-keys button:disabled {
+  opacity: 0.45;
+}
+
+/* ── 장바구니, 주문 ── */
+.ha-cart {
+  padding-bottom: 96px;
+}
+.ha-cart-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 72px;
+}
+.shop-cart-list {
   border-top: 1px solid var(--border);
 }
 .shop-cart-list > li {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-start;
+  gap: 22px;
   padding: 24px 0;
   border-bottom: 1px solid var(--border);
 }
 .shop-cart-list > li > div {
   flex: 1;
+  min-width: 0;
 }
 .shop-cart-list img {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-control);
+  width: 108px;
+  height: auto;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
 }
-.shop-cart-list input {
-  width: 80px;
+.shop-cart-list h2 {
+  font-size: 17px;
+}
+.shop-cart-list h2 .ha-latin {
+  margin-right: 6px;
+  font-size: 27px;
+  line-height: 1.1;
+}
+.shop-cart-list p {
+  margin: 4px 0 16px;
+  color: var(--soft-foreground);
+  font-size: 14px;
+}
+.shop-cart-list strong {
+  font-weight: 500;
+  line-height: 32px;
+}
+.shop-cart-list li > button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.shop-cart-list li > button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.4;
 }
 .shop-cart-total {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  position: sticky;
+  top: 32px;
+  display: grid;
   gap: 24px;
-  padding: 28px 0;
+  padding: 28px;
+  background: var(--surface-subtle);
+}
+.shop-cart-total dl,
+.ha-order-sum {
+  display: grid;
+  gap: 12px;
+}
+:is(.shop-cart-total dl, .ha-order-sum) > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+:is(.shop-cart-total dl, .ha-order-sum) > div dt {
+  flex: none;
+  color: var(--soft-foreground);
+}
+.shop-cart-total dl > div:last-child {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 19px;
+  font-weight: 500;
+}
+.shop-order-list {
+  border-top: 1px solid var(--border);
 }
 .shop-order-list li a {
   display: flex;
-  gap: 20px;
   flex-wrap: wrap;
+  gap: 8px 24px;
   padding: 24px 0;
   border-bottom: 1px solid var(--border);
+}
+.shop-order-list b {
+  margin-left: auto;
+  font-weight: 500;
+}
+.shop-order-list strong {
+  font-weight: 500;
+}
+.ha-checkout {
+  display: grid;
+  gap: 20px;
+  max-width: 600px;
+  margin: auto;
+  padding: 72px 20px 96px;
+}
+.ha-checkout .shop-page-title {
+  margin-bottom: 12px;
+}
+.ha-order-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.ha-order-line .ha-latin {
+  margin-right: 6px;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.ha-order-line small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.ha-narrow {
+  max-width: calc(760px + var(--edge) * 2);
+  margin: auto;
+  padding-bottom: 96px;
 }
 .shop-auth {
   max-width: 460px;
   margin: auto;
-  padding: 40px 24px;
+  padding: 72px 24px;
 }
 .shop-empty {
-  padding: 40px 0;
   display: grid;
   gap: 24px;
+  padding: 24px 0 80px;
 }
 .shop-loading {
   padding: 32px;
 }
+
+@media (max-width: 1100px) {
+  .ha-buy {
+    gap: 40px;
+  }
+  .ha-question,
+  .ha-builder,
+  .ha-cart-columns,
+  .ha-room-intro {
+    gap: 40px;
+  }
+  .ha-builder {
+    grid-template-columns: 1fr;
+  }
+  .ha-tray {
+    position: static;
+  }
+  .ha-cart-columns {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 768px) {
+  .ha-rooms {
+    --w: min(66vw, calc((100dvh - 440px) * 2 / 3));
+    --h: calc(var(--w) * 1.5);
+    --gap: 10px;
+    padding-bottom: 28px;
+  }
+  .ha-rooms-caption {
+    margin-top: -36px;
+    padding: 0 20px;
+  }
+  .ha-rooms-caption h2 .ha-latin {
+    font-size: clamp(44px, 16vw, 68px);
+  }
+  .ha-rooms-caption p {
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .ha-rooms-caption > div {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .ha-rooms-nav,
+  .ha-rooms-side {
+    display: none;
+  }
+  .shop-section,
+  .ha-rooms + .shop-section {
+    padding: 32px 16px 16px;
+  }
+  .shop-section > h2,
+  .shop-page-title {
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+  :is(.shop-section > h2, .shop-page-title) .ha-latin {
+    font-size: 44px;
+  }
+  :is(.shop-section > h2, .shop-page-title) .ha-latin ~ .ha-korean {
+    font-size: 15px;
+  }
   .shop-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 12px;
+    gap: 32px 10px;
   }
-  .shop-section {
-    padding: 24px 16px;
+  .ha-card-photo {
+    margin-bottom: 12px;
   }
-  .shop-header {
-    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+  .ha-card strong .ha-latin {
+    font-size: 23px;
   }
-  .shop-wordmark {
-    font-size: 20px;
-  }
-  .shop-detail {
-    display: block;
-    padding: 0;
-  }
-  .shop-detail > .shop-gallery,
-  .shop-detail > .shop-product-info {
-    flex: none;
-  }
-  .shop-product-info {
-    padding: 24px 20px;
-  }
-  .shop-gallery {
-    flex-direction: row;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 0;
-  }
-  .shop-gallery img {
-    flex: 0 0 100%;
-    min-width: 0;
-    scroll-snap-align: start;
-    object-fit: contain;
-  }
-  .shop-categories {
-    padding: 16px;
-    gap: 18px;
-  }
-  .shop-categories a:has(img) {
-    flex-direction: column;
-    gap: 6px;
+  .ha-card strong .ha-latin ~ .ha-korean,
+  .ha-card-lead {
     font-size: 13px;
   }
-  .shop-banner[data-titled] img {
-    height: 190px;
-  }
-  .shop-banner-text {
-    position: static;
-    padding: 24px 20px 4px;
-    gap: 6px;
-  }
-  .shop-banner-text strong {
-    font-size: 24px;
+  .ha-card-price {
+    margin-top: 4px;
+    font-size: 14px;
   }
   .shop-section-photo {
     grid-row: auto;
     aspect-ratio: 4 / 3;
   }
-  .shop-story {
-    gap: 40px;
-    padding: 16px 20px 40px;
+  .shop-home > section:has(> .shop-banners) {
+    margin-top: 48px;
   }
-  .shop-page-title {
+  .shop-banner img,
+  .shop-banner[data-portrait] img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  .shop-banner-text {
+    top: 32px;
+    left: 20px;
+    right: 20px;
+    gap: 8px;
+    transform: none;
+  }
+  .shop-banner-text strong {
+    font-size: 27px;
+  }
+  .shop-banner-text span {
+    font-size: 14px;
+  }
+  .shop-banner-nav {
+    right: 8px;
+    bottom: 8px;
+  }
+  .ha-finder-entry {
+    margin-top: 48px;
+    padding: 56px 16px;
+  }
+  :is(.ha-finder-entry h2, .ha-finder h1, .ha-samples h1) {
+    gap: 8px;
+  }
+  :is(.ha-finder-entry h2, .ha-finder h1, .ha-samples h1) > span {
+    font-size: 18px;
+  }
+  .ha-finder-entry ul,
+  .shop-categories {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 10px;
+    margin-top: 24px;
+  }
+  .shop-categories {
+    margin: 0;
+    padding: 48px 16px;
+  }
+  .shop-categories a {
+    gap: 8px;
+    font-size: 16px;
+  }
+  /* 하단 탭 뒤까지 어두운 바탕을 잇는다. */
+  [data-slot="tab-shell-pages"] :is(.ha-night, .shop-footer) {
+    margin-bottom: calc(-74px - env(safe-area-inset-bottom));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .shop-footer {
+    padding: 56px 20px 40px;
+  }
+  [data-slot="tab-shell-pages"] .shop-footer {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .shop-footer > strong {
+    font-size: 19.5vw;
+  }
+  .shop-footer > div {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 32px;
+  }
+  .ha-list-tools {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+    margin: 0 -16px 20px;
+  }
+  .shop-search {
+    flex: none;
+    margin: 0 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .shop-filters {
+    gap: 22px;
+    padding: 0 16px;
+  }
+  .ha-buy {
+    display: block;
+    padding: 0 0 32px;
+  }
+  .shop-product-info {
+    position: static;
+    padding: 28px 20px 8px;
+  }
+  .shop-product-info h1 .ha-latin {
+    font-size: clamp(48px, 15.5vw, 66px);
+  }
+  .shop-product-info h1 .ha-latin ~ .ha-korean {
+    font-size: 17px;
+  }
+  .shop-price {
+    margin-top: 16px;
+  }
+  .shop-gallery {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .shop-gallery img {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .ha-room {
+    padding: 0 0 56px;
+  }
+  .ha-room-intro {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .ha-room-intro .ha-room-photo {
+    aspect-ratio: 2 / 3;
+  }
+  .ha-room-intro > div {
+    padding: 0 20px;
+  }
+  .ha-room-number {
+    position: relative;
+    margin-top: -0.42em;
+    font-size: 108px;
+  }
+  .ha-room-intro p {
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.85;
+  }
+  .ha-notes {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    margin-top: 64px;
+    padding: 0 20px;
+  }
+  .ha-notes h2 {
+    font-size: 22px;
+  }
+  .shop-story {
+    padding-top: 48px;
+  }
+  .shop-story dl > div {
+    grid-template-columns: 116px 1fr;
+    gap: 12px;
+  }
+  .ha-next {
+    padding-bottom: 48px;
+  }
+  .ha-finder {
+    min-height: 0;
+    padding: 12px 16px 32px;
+  }
+  .ha-trail {
+    margin-bottom: 14px;
+  }
+  .ha-question {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .ha-window {
+    max-width: none;
+    height: min(100vw, calc(100dvh - 430px));
+    min-height: 260px;
+    aspect-ratio: auto;
+  }
+  .ha-question ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 20px;
+    border: 0;
+  }
+  .ha-question li a {
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    font-size: 20px;
+  }
+  .ha-question li a:is(:hover, :focus-visible) {
+    padding-left: 16px;
+  }
+  .ha-doors ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    height: auto;
+    min-height: 0;
+    margin-top: 22px;
+  }
+  .ha-doors .ha-room-photo {
+    aspect-ratio: 1 / 2.3;
+  }
+  .ha-doors strong {
+    bottom: 10px;
+    left: 8px;
+  }
+  .ha-doors strong .ha-korean {
+    font-size: 14px;
+  }
+  .ha-results ol {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .ha-results li a {
+    grid-template-columns: 41% 1fr;
+    grid-template-rows: auto;
+  }
+  .ha-results .ha-room-photo {
+    height: 100%;
+    aspect-ratio: 2 / 3;
+  }
+  .ha-results li a > span:last-child {
+    gap: 4px;
+    padding: 18px 16px;
+  }
+  .ha-results strong .ha-latin {
+    display: block;
+    font-size: 27px;
+  }
+  .ha-results em {
+    font-size: 13px;
+  }
+  .ha-results li a > span:last-child > span {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .ha-results-actions {
+    display: grid;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .ha-samples {
+    padding: 28px 16px 56px;
+  }
+  .ha-builder {
+    gap: 24px;
+    margin-top: 22px;
+  }
+  .ha-tray {
+    margin: 0 -16px;
+    padding: 14px 16px;
+  }
+  .ha-tray ol {
+    gap: 8px;
+  }
+  .ha-tray li button .ha-latin:not(:last-of-type:nth-last-child(2)) {
+    display: none;
+  }
+  .ha-tray li button .ha-korean {
+    bottom: 10px;
+    left: 10px;
+    font-size: 14px;
+  }
+  .ha-tray li button svg {
+    top: 8px;
+    right: 8px;
+  }
+  .ha-keys strong .ha-latin {
     font-size: 24px;
   }
+  .ha-keys button {
+    gap: 2px 8px;
+  }
+  .ha-cart {
+    padding-bottom: 40px;
+  }
+  .shop-cart-list > li {
+    position: relative;
+    gap: 14px;
+    padding: 18px 0;
+  }
+  .shop-cart-list img {
+    width: 92px;
+  }
+  .shop-cart-list h2 {
+    padding-right: 28px;
+  }
+  .shop-cart-list h2 .ha-latin {
+    font-size: 23px;
+  }
+  .shop-cart-list > li > strong {
+    align-self: flex-end;
+    line-height: 44px;
+  }
+  .shop-cart-list li > button {
+    position: absolute;
+    top: 14px;
+    right: -6px;
+  }
+  .shop-cart-total {
+    margin: 0 -16px;
+    padding: 24px 20px;
+  }
+  .shop-auth,
+  .ha-checkout {
+    padding: 32px 20px 48px;
+  }
 }
-.shop-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-block: 3px;
-  margin-bottom: 20px;
+@media (min-width: 600px) and (max-width: 768px) {
+  .shop-gallery img {
+    aspect-ratio: 1;
+  }
 }
-.shop-filters a {
-  flex-shrink: 0;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
-  color: var(--foreground);
-}
-.shop-filters a[aria-current] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+@media (prefers-reduced-motion: reduce) {
+  .ha-rooms li,
+  .ha-doors li,
+  .ha-window img,
+  .ha-room-photo .ha-lit {
+    transition: none;
+  }
+  .ha-rooms-caption,
+  .ha-tray li img,
+  :is([data-lit], .ha-results li) .ha-room-photo .ha-lit {
+    animation: none;
+  }
 }

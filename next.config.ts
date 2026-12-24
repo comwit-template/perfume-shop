@@ -48,7 +48,10 @@ const nextConfig: NextConfig = {
     "**.comwit.io",
     "**.mvpstar.ai",
   ],
+  devIndicators: false,
   experimental: {
+    // 배포 서버가 이전 빌드 캐시를 이어 써서 옛 스타일이 나가는 일을 막는다.
+    turbopackFileSystemCacheForBuild: false,
     // 서비스 레이아웃의 클라이언트 셸이 세션을 `.suspend()`로 받으므로 암묵 instant 검증이
     // 하위 페이지마다 "Could not validate instant" 경고를 낸다. `instant`를 명시한 세그먼트만 검증한다.
     instantInsights: {

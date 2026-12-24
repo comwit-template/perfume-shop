@@ -25,6 +25,13 @@ export const manageActions = action<CartActions>(({ state }) => {
         this.model.isSaving = false;
       }
     }
+    /** 여러 개를 하나씩 담는다. 담지 못하면 이유를 돌려준다. */
+    async addAll(skuIds: string[]) {
+      for (const id of skuIds)
+        if (!(await this.add(id, 1)))
+          return this.model.error ?? "담는 중이에요. 잠시 뒤 다시 눌러 주세요.";
+      return null;
+    }
     async refresh() {
       await this.model.cart.refetch();
     }

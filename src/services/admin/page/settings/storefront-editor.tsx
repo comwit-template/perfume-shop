@@ -92,8 +92,8 @@ function Editor({ initial }: { initial: StorefrontInput }) {
     <AdminPage width="4xl">
       <AdminSection title="홈 배너 · 진열">
         <p className="text-body text-soft-foreground">
-          위에서부터 노출합니다. 켜진 배너가 홈 첫 지면에 표시되고, 배너가
-          없으면 상품이 바로 이어집니다.
+          첫 번째 진열이 홈 첫 화면의 방입니다. 불 켠 방 사진이 있는 상품만
+          순서대로 나옵니다. 켜진 배너는 두 번째 진열 아래에 나옵니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
           <ImageField
@@ -122,6 +122,22 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
               />
+              <div className="flex items-end gap-3">
+                {banner.mobileImage && (
+                  <img
+                    src={banner.mobileImage.thumb ?? banner.mobileImage.url}
+                    width={banner.mobileImage.width}
+                    height={banner.mobileImage.height}
+                    alt={`배너 ${index + 1} 휴대폰 사진`}
+                    className="h-28 w-auto rounded-control"
+                  />
+                )}
+                <ImageField
+                  label="휴대폰 사진"
+                  helperText="세로 4:5. 비우면 위 사진을 휴대폰에서도 씁니다."
+                  onImage={(mobileImage) => updateBanner(index, { mobileImage })}
+                />
+              </div>
               <TextField label={`배너 ${index + 1} 설명`} required>
                 <Input
                   value={banner.alt}

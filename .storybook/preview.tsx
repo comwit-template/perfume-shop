@@ -7,6 +7,8 @@ import { APP_TABS } from "../src/services/app/page/layout/app-tabs";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
+import "@fontsource/ibarra-real-nova/latin-400-italic.css";
+import "@fontsource-variable/noto-serif-kr/index.css";
 import "../src/app/globals.css";
 import "./preview.css";
 const preview: Preview = {

@@ -215,8 +215,11 @@ export const emptyPage = <T,>() => ({
 });
 export { imageSchema } from "./image";
 export {
+  detailImages,
   emptyProductDetail,
   productDetailSchema,
+  SCENT_TIMES,
+  SCENT_WEATHERS,
   type ProductDetail,
 } from "./product-detail";
 export type * from "./types";

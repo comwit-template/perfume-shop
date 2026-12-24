@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
+import { Search } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Input } from "@/lib/components/ui/input";
 import { storefrontText as text } from "@/lib/ui-text";
+import { ScentName } from "@/services/app/_components/scent-name";
 import { useCatalog } from "@/services/app/state/catalog";
 import { ProductList } from "./product-list";
 import { ProductListSkeleton } from "./skeleton";
@@ -30,25 +32,10 @@ export function Catalog({ params }: { params: URLSearchParams }) {
 
   return (
     <>
-      <h1 className="shop-page-title">{selected?.name ?? text.allProducts}</h1>
-      <form
-        className="shop-search"
-        key={search}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = new FormData(event.currentTarget).get("search");
-          router.push(changeFilter("search", String(value ?? "").trim()));
-        }}
-      >
-        <Input
-          name="search"
-          defaultValue={search}
-          maxLength={120}
-          aria-label={text.searchProducts}
-          placeholder={text.searchProducts}
-        />
-        <Button type="submit">{text.search}</Button>
-      </form>
+      <h1 className="shop-page-title">
+        <ScentName name={selected?.name ?? text.allProducts} />
+      </h1>
+      <div className="ha-list-tools">
       {categories.data.length > 0 && (
         <nav className="shop-filters" aria-label={text.categories}>
           <Link
@@ -68,6 +55,34 @@ export function Catalog({ params }: { params: URLSearchParams }) {
           ))}
         </nav>
       )}
+      <form
+        className="shop-search"
+        key={search}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = new FormData(event.currentTarget).get("search");
+          router.push(changeFilter("search", String(value ?? "").trim()));
+        }}
+      >
+        <Input
+          bare
+          id="search"
+          name="search"
+          defaultValue={search}
+          maxLength={120}
+          aria-label={text.searchProducts}
+          placeholder={text.searchProducts}
+        />
+        <Button
+          type="submit"
+          variant="plain"
+          size="none"
+          aria-label={text.search}
+        >
+          <Search />
+        </Button>
+      </form>
+      </div>
       {categoryId && !selected ? (
         <EmptyState title={text.empty} />
       ) : (

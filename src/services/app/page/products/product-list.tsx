@@ -24,7 +24,12 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   if (list.isError)
     return <p className="mt-8 text-body text-destructive">{list.error}</p>;
   if (list.data.items.length === 0)
-    return <EmptyState className="mt-8" title={storefrontText.empty} />;
+    return (
+      <EmptyState
+        className="rounded-none bg-transparent"
+        title={storefrontText.empty}
+      />
+    );
 
   return (
     <>

@@ -7,6 +7,7 @@ import {
   type SkuOption,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
+import { VIAL } from "@/lib/scent";
 import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
@@ -14,18 +15,19 @@ import type { StorefrontAPI } from "@/services/app/api/storefront";
 import {
   banners,
   categories as groups,
+  defaultSize,
   detailNotice,
   items,
+  legal,
   pictureSizes,
   sections,
-  type SampleItem,
 } from "./items";
 
 const STOCK = 20;
-const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
-  return { url: address(file), width, height };
+  const kind = /-([a-z]+)\.webp$/.exec(file)?.[1] ?? "";
+  const [width, height] = pictureSizes[kind] ?? defaultSize;
+  return { url: `/sample/${file}`, width, height };
 }
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
@@ -35,25 +37,21 @@ const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
   image: picture(image),
 }));
 
-/** 옵션마다 값을 모두 곱한다. 옵션이 없으면 빈 조합 하나다. */
-const combine = (options: SampleItem["options"] = []) =>
-  options.reduce<SkuOption[][]>(
-    (rows, { name, values }) =>
-      rows.flatMap((row) => values.map((value) => [...row, { name, value }])),
-    [[]],
-  );
+const SIZES = [VIAL, "작은 병", "큰 병"];
+const STAGES = ["첫 향", "중간 향", "남는 향"];
 
 const products: ProductView[] = items.map((item) => {
-  const skus = combine(item.options).map((options, index) => {
-    const key = options.map((option) => option.value).join("/");
-    const available = item.soldOut?.includes(key) ? 0 : STOCK;
+  const photo = (kind: string) => picture(`${item.id}-${kind}.webp`);
+  const skus = SIZES.map((value, index) => {
+    const options: SkuOption[] = [{ name: "크기", value }];
+    const available = item.soldOut?.includes(value) ? 0 : STOCK;
     return {
       id: `${item.id}-${index + 1}`,
       code: `${item.id}-${index + 1}`,
       options,
       optionLabel: formatOptions(options),
-      price: item.price,
-      priceLabel: formatMoney(item.price),
+      price: item.prices[index],
+      priceLabel: formatMoney(item.prices[index]),
       onHand: available,
       reserved: 0,
       available,
@@ -68,18 +66,22 @@ const products: ProductView[] = items.map((item) => {
     categoryId: item.category,
     status: "active",
     statusLabel: "판매 중",
-    images: item.images.map(picture),
+    images: [
+      photo("bottle"),
+      photo(item.scene ? "scene" : "lit"),
+      photo("vial"),
+    ],
     detail: {
-      scenes: (item.scenes ?? []).map((scene) => ({
-        ...scene,
-        image: picture(scene.image),
+      scenes: item.notes.map(([title, text], index) => ({
+        image: photo(["top", "mid", "base"][index]),
+        label: STAGES[index],
+        title,
+        text,
       })),
-      swatches: (item.swatches ?? []).map(({ image, ...swatch }) => ({
-        ...swatch,
-        ...(image ? { image: address(image) } : {}),
-      })),
-      facts: (item.facts ?? []).map(([name, value]) => ({ name, value })),
-      table: item.table ?? { title: "", columns: [], rows: [] },
+      room: { ...item.room, lit: photo("lit"), dark: photo("dark") },
+      swatches: [{ value: VIAL, image: photo("vial").url }],
+      facts: legal.map(([name, value]) => ({ name, value })),
+      table: { title: "", columns: [], rows: [] },
       notice: detailNotice,
     },
     skus,
@@ -92,17 +94,11 @@ const productById = new Map(products.map((product) => [product.id, product]));
 const home: StorefrontView = {
   name: shopInfo.name,
   categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
+  banners: banners.map(({ image, mobileImage, ...banner }) => ({
+    ...banner,
     image: picture(image),
-    alt: title,
-    title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
+    ...(mobileImage ? { mobileImage: picture(mobileImage) } : {}),
+    alt: banner.title,
     enabled: true,
   })),
   collections: sections.map(({ title, image, items }) => ({
@@ -130,7 +126,7 @@ export const sampleCatalog: CatalogAPI = {
     const found = products.filter(
       (product) =>
         (!filter.categoryId || product.categoryId === filter.categoryId) &&
-        compact(product.name).includes(search),
+        compact(product.name + product.description).includes(search),
     );
     return {
       items: structuredClone(found.slice((page - 1) * limit, page * limit)),

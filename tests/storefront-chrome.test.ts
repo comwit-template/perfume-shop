@@ -74,7 +74,7 @@ it("moves the store header with the tab group and leaves a single reveal bar on 
   const html = detail();
   expect(html.match(/data-slot="app-bar"/g)).toHaveLength(1);
   expect(html).toContain('data-behavior="reveal"');
-  expect(html).toMatch(/<\/section><div class="shop-buy-bar">/);
+  expect(html).toMatch(/<\/section><\/div><div class="shop-buy-bar">/);
   expect(html).toContain("옵션 선택");
 });
 

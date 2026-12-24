@@ -62,11 +62,7 @@ export async function generateMetadata({
 
 export default function Page() {
   return (
-    <DetailScreen
-      fallback="/products"
-      title="상품"
-      className="shop-product-screen"
-    >
+    <DetailScreen fallback="/products" className="shop-product-screen">
       <Suspense fallback={<ProductDetailSkeleton />}>
         <ProductDetailRoute />
       </Suspense>

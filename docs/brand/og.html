@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름, 한 줄, 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Ibarra;
+    src: url("../../node_modules/@fontsource/ibarra-real-nova/files/ibarra-real-nova-latin-400-italic.woff2");
+  }
+  @font-face {
+    font-family: Pretendard;
+    src: url("../../src/app/fonts/PretendardVariable.woff2");
+    font-weight: 45 920;
+  }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #1b110b;
+    color: #f4ebdc;
+    text-align: center;
+  }
+  img {
+    position: absolute;
+    top: 0;
+    width: 336px;
+    height: 504px;
+  }
+  .left {
+    left: 82px;
+  }
+  .lit {
+    left: 432px;
+    box-shadow: 0 0 130px rgb(226 150 62 / 0.35);
+  }
+  .right {
+    left: 782px;
+  }
+  h1 {
+    position: absolute;
+    inset: 390px 0 auto;
+    margin: 0;
+    font: 168px/1 Ibarra;
+    letter-spacing: -0.035em;
+    text-shadow: 0 2px 40px rgb(20 10 4 / 0.6);
+  }
+  p {
+    position: absolute;
+    inset: 572px 0 auto;
+    margin: 0;
+    font: 24px/1 Pretendard;
+  }
+</style>
+<img class="left" src="../../public/sample/corridor-dark.webp" alt="" />
+<img class="right" src="../../public/sample/conservatory-dark.webp" alt="" />
+<img class="lit" src="../../public/sample/library-lit.webp" alt="" />
+<h1>Hotel Amber</h1>
+<p>방마다 향이 하나씩 있는 호텔의 향수</p>
