@@ -32,7 +32,7 @@ export default function Orders() {
             ))}
           </ul>
           {state.list.data.items.length === 0 && (
-            <p className="py-10">아직 주문한 향이 없어요.</p>
+            <p className="py-10">아직 주문 내역이 없습니다.</p>
           )}
           <Pager
             page={state.list.data.page}

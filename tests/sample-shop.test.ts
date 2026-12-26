@@ -7,6 +7,7 @@ import {
   sampleData,
   sampleOrders,
 } from "@/lib/sample-shop";
+import { bottlePrice, findScents, vialOf } from "@/lib/scent";
 import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
 
@@ -100,7 +101,9 @@ it.each([
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
     await expect(
       sampleCart.setQuantity(products[0].skus[0].id, 1000),
-    ).rejects.toThrow("까지 담을 수 있어요");
+    ).rejects.toThrow(
+      `최대 ${products[0].skus[0].available}개까지 담을 수 있습니다`,
+    );
 
     const id = await sampleOrders.place();
     expect((await sampleCart.find()).items).toEqual([]);
@@ -124,4 +127,45 @@ it("shows the same setup message in the admin guide, README and AGENTS", () => {
   const blanks = SETUP_PROMPT.split("\n").filter((line) => line.endsWith(":"));
   expect(blanks.length).toBeGreaterThanOrEqual(5);
   expect(blanks.length).toBeLessThanOrEqual(8);
+});
+
+it("keeps in-stock bottle prices separate from the vial and excludes sold-out sizes", () => {
+  const rooftop = products.find((p) => p.id === "rooftop")!;
+  expect(bottlePrice(rooftop)).toBe("본품 66,000원");
+  expect(bottlePrice({ ...rooftop, skus: [vialOf(rooftop)!] })).toBe(
+    "시향용 6,000원",
+  );
+  expect(bottlePrice({ ...rooftop, skus: [] })).toBe("품절");
+});
+
+it("keeps the edited trio and shipping fee in the browser order without payment", async () => {
+  const found = findScents(products, {
+    time: "저녁",
+    weather: "비",
+    room: "library",
+  });
+  expect(found.map(({ product }) => product.id)).toEqual([
+    "library",
+    "corridor",
+    "bar",
+  ]);
+  const selected = [
+    found[0].product,
+    found[1].product,
+    products.find((p) => p.id === "rooftop")!,
+  ];
+  for (const product of selected)
+    await sampleCart.setQuantity(vialOf(product)!.id, 1);
+  const order = await sampleOrders.find(await sampleOrders.place());
+  expect(order.items.map((item) => item.skuId)).toEqual(
+    selected.map((p) => vialOf(p)!.id),
+  );
+  expect(order).toMatchObject({
+    status: "sample",
+    payment: null,
+    shipment: null,
+    subtotalLabel: "18,000원",
+    shippingFee: 3000,
+    total: 21000,
+  });
 });

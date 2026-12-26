@@ -1,4 +1,5 @@
 "use client";
+import { optionName } from "@/lib/scent";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { formatMoney } from "@/lib/commerce";
@@ -49,7 +50,7 @@ function CartItems({ userId }: { userId: string }) {
   if (!cart.items.length)
     return (
       <div className="shop-empty">
-        <p>아직 담은 향이 없어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
             <Link href="/finder">향 찾기</Link>
@@ -84,7 +85,7 @@ function CartItems({ userId }: { userId: string }) {
                   </Link>
                 </h2>
                 <p>
-                  {item.optionLabel} · {item.priceLabel}
+                  {optionName(item.optionLabel)} · {item.priceLabel}
                 </p>
                 {!item.purchasable && (
                   <p className="text-destructive">품절 또는 구매 불가</p>
@@ -115,7 +116,7 @@ function CartItems({ userId }: { userId: string }) {
         <div className="shop-cart-total">
           <dl>
             <div>
-              <dt>상품</dt>
+              <dt>상품 금액</dt>
               <dd>{formatMoney(cart.subtotal)}</dd>
             </div>
             <div>
@@ -125,17 +126,17 @@ function CartItems({ userId }: { userId: string }) {
               </dd>
             </div>
             <div>
-              <dt>합계</dt>
+              <dt>총 주문 금액</dt>
               <dd>{cart.totalLabel}</dd>
             </div>
           </dl>
           {state.busy || cart.items.some((item) => !item.purchasable) ? (
             <Button size="lg" disabled>
-              주문하기
+              주문서 보기
             </Button>
           ) : (
             <Button size="lg" asChild>
-              <Link href="/checkout">주문하기</Link>
+              <Link href="/checkout">주문서 보기</Link>
             </Button>
           )}
         </div>

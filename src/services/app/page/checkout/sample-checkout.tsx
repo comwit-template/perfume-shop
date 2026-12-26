@@ -16,9 +16,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   const hydrated = useHydrated();
   if (!hydrated || !cart.data) return null;
@@ -31,14 +32,16 @@ export function SampleCheckout() {
   return (
     <section className="ha-checkout">
       <h1 className="shop-page-title">주문서</h1>
-      <OrderLines
-        items={cart.data.items}
-        shippingFee={cart.data.shippingFee}
-      />
+      <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <p className="bg-muted p-5 text-body-sm">
-        견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
-        남아요.
+        이 브라우저에만 체험 내역을 저장합니다. 판매자에게 주문을 보내지 않으며
+        결제와 배송도 없습니다.
       </p>
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
       <Button
         className="w-full"
         size="lg"
@@ -50,7 +53,7 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        {cart.data.totalLabel} 견본 주문하기
+        {pending ? "저장 중…" : "주문 체험하기 · " + cart.data.totalLabel}
       </Button>
     </section>
   );

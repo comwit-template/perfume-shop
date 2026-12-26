@@ -4,7 +4,7 @@ import { Suspense, useRef, useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
-import { bottlePrice, splitDescription } from "@/lib/scent";
+import { bottlePrice, bottlesOf, splitDescription, vialOf } from "@/lib/scent";
 import { ScentName } from "@/services/app/_components/scent-name";
 import { Purchase } from "./purchase";
 import { NextRooms } from "./next-rooms";
@@ -47,6 +47,7 @@ export default function ProductDetail({
 
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
+  const vial = vialOf(product);
   const purchase = (
     <Purchase
       key={product.id}
@@ -57,7 +58,6 @@ export default function ProductDetail({
           ({ value, image }) =>
             image && sku.options.some((option) => option.value === value),
         )?.image;
-        if (!photo) return;
         setChosen(photo);
         gallery.current?.scrollTo({ left: 0 });
       }}
@@ -89,7 +89,12 @@ export default function ProductDetail({
         <h1>
           <ScentName name={product.name} />
         </h1>
-        <p className="shop-price">{bottlePrice(product)}</p>
+        <p className="shop-price">
+          {bottlePrice(product)}
+          {vial && bottlesOf(product).length > 0 && (
+            <span> · 시향용 {vial.priceLabel}</span>
+          )}
+        </p>
         <p className="shop-description">
           {product.detail.room.lit
             ? splitDescription(product.description).lead

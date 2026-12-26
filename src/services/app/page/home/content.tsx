@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useMobile } from "@comwit/ui";
 import type { ReactNode } from "react";
 import { BannerRail } from "./banner-rail";
 import { FinderEntry } from "./finder-entry";
@@ -10,6 +11,7 @@ import { ScentName } from "@/services/app/_components/scent-name";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 
 export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
+  const { isMobile } = useMobile();
   const home = useCatalog((s) => s.home.suspend()).data;
   if (!home) return null;
   const rooms =
@@ -20,6 +22,7 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
     <main className="shop-home">
       <h1 className="sr-only">{home.name}</h1>
       {rooms.length > 0 && <Rooms products={rooms} />}
+      {isMobile && rooms.length > 0 && <FinderEntry />}
       {!rooms.length && home.banners.length > 0 && (
         <BannerRail banners={home.banners} />
       )}
@@ -31,7 +34,7 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
         <Collection key={collection.title + index} collection={collection} />
       ))}
       {!home.collections.length && newArrivals}
-      {rooms.length > 0 && <FinderEntry />}
+      {!isMobile && rooms.length > 0 && <FinderEntry />}
       {home.categories.length > 0 && (
         <nav aria-label="상품 카테고리" className="shop-categories">
           {home.categories.map((category) => (

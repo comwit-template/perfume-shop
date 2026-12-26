@@ -3,7 +3,8 @@ import type { ProductView } from "@/lib/commerce";
 
 /** 맨 아래 표와 표시 정보. 관리자 상품 수정의 "상세페이지"에서 고치고, 비운 칸은 나오지 않는다. */
 export function Story({ detail }: { detail: ProductView["detail"] }) {
-  const { facts, table, notice } = detail;
+  const { table, notice } = detail;
+  const facts = detail.facts.filter(({ value }) => value !== "미등록");
   if (!facts.length && !table.rows.length && !notice) return null;
   return (
     <div className="shop-story">

@@ -1,4 +1,5 @@
 "use client";
+import { optionName } from "@/lib/scent";
 import { formatMoney, type CartView } from "@/lib/commerce";
 import { ScentName } from "@/services/app/_components/scent-name";
 
@@ -17,7 +18,7 @@ export function OrderLines({
           <span>
             <ScentName name={line.name} />
             <small className="block text-muted-foreground">
-              {line.optionLabel} × {line.quantity}
+              {optionName(line.optionLabel)} × {line.quantity}
             </small>
           </span>
           <b className="font-medium">{formatMoney(line.unitPrice * line.quantity)}</b>

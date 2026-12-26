@@ -16,14 +16,24 @@ export const isVial = (sku: SkuView) =>
 export const vialOf = (product: ProductView) =>
   product.skus.find((sku) => isVial(sku) && sku.active && sku.available > 0);
 
-/** 카드에 적는 값. 시향 병을 뺀 가장 낮은 값부터 적는다. */
+/** 본품과 시향용의 가격을 섞지 않는다. 품절 옵션은 상세에서만 표시한다. */
+export const bottlesOf = (product: ProductView) =>
+  product.skus.filter((sku) => sku.active && sku.available > 0 && !isVial(sku));
+
+export function optionName(label: string) {
+  return label === VIAL ? "시향용" : label;
+}
+
 export function bottlePrice(product: ProductView) {
-  const prices = product.skus
-    .filter((sku) => sku.active && !isVial(sku))
-    .map((sku) => sku.price);
-  if (!prices.length) return product.priceLabel;
+  const prices = bottlesOf(product).map((sku) => sku.price);
+  if (!prices.length) {
+    const vial = vialOf(product);
+    return vial ? "시향용 " + vial.priceLabel : "품절";
+  }
   const low = Math.min(...prices);
-  return formatMoney(low) + (low === Math.max(...prices) ? "" : "부터");
+  return (
+    "본품 " + formatMoney(low) + (low === Math.max(...prices) ? "" : "부터")
+  );
 }
 
 /** "The Library 서재" 를 영어 이름과 한글 이름으로 나눈다. 한쪽만 있으면 그대로 쓴다. */

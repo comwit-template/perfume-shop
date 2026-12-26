@@ -5,7 +5,7 @@ import { ProductCard } from "@/services/app/_components/product-card";
 /** 목록 순서로 이어지는 다음 방 네 곳. */
 export function NextRooms({ productId }: { productId: string }) {
   const items = useCatalog((s) =>
-    s.list.suspend({
+    s.list.load({
       filter: { search: "", status: "" },
       pageable: { page: 1, limit: 100 },
     }),

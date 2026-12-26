@@ -4,7 +4,7 @@ export const shopInfo = {
   /** 머리글과 하단에 크게 쓰는 영어 이름. 비우면 위 이름을 쓴다. */
   englishName: "Hotel Amber",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
-  description: "방마다 향이 하나씩 있는 오래된 호텔. 불을 켜고 들어가 향수를 골라요.",
+  description: "호텔의 각 공간을 향수로 만나보세요. 시간과 날씨, 마음에 드는 방을 고르면 세 가지 향을 추천합니다.",
   company: "호텔앰버",
   owner: "홍길동",
   businessNumber: "000-00-00000",

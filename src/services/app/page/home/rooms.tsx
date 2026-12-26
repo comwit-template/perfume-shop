@@ -6,6 +6,7 @@ import type { ProductView } from "@/lib/commerce";
 import { Button } from "@/lib/components/ui/button";
 import {
   bottlePrice,
+  bottlesOf,
   splitDescription,
   splitName,
   vialOf,
@@ -34,7 +35,11 @@ export function Rooms({ products }: { products: ProductView[] }) {
   const current = products[index];
 
   return (
-    <section className="ha-rooms" aria-roledescription="carousel" aria-label="방">
+    <section
+      className="ha-rooms"
+      aria-roledescription="carousel"
+      aria-label="방"
+    >
       <ul
         onPointerDown={(event) => {
           drag.current = event.clientX;
@@ -68,9 +73,7 @@ export function Rooms({ products }: { products: ProductView[] }) {
                 draggable={false}
                 tabIndex={Math.abs(offset) > 1 ? -1 : undefined}
                 aria-current={lit || undefined}
-                aria-label={
-                  lit ? product.name : `${product.name} 방에 불 켜기`
-                }
+                aria-label={lit ? product.name : `${product.name} 방에 불 켜기`}
                 onClick={(event) => {
                   if (lit && !moved.current) return;
                   event.preventDefault();
@@ -120,36 +123,42 @@ export function Rooms({ products }: { products: ProductView[] }) {
 function Caption({ product }: { product: ProductView }) {
   const bag = useAddToBag();
   const vial = vialOf(product);
+  const bottles = bottlesOf(product);
   const { latin } = splitName(product.name);
   return (
     <div className="ha-rooms-caption" aria-live="polite">
       {/* 이름이 길면 화면 너비에 맞게 글자를 줄인다. */}
-      <h2
-        style={
-          { "--letters": Math.max(latin.length, 1) } as CSSProperties
-        }
-      >
+      <h2 style={{ "--letters": Math.max(latin.length, 1) } as CSSProperties}>
         <ScentName name={product.name} />
       </h2>
       <p>
         <span>{splitDescription(product.description).lead}</span>
-        <b>{bottlePrice(product)}</b>
+        {bottles.length > 0 && (
+          <b>
+            {bottles
+              .map((sku) =>
+                [sku.optionLabel, sku.priceLabel].filter(Boolean).join(" "),
+              )
+              .join(" · ")}
+          </b>
+        )}
       </p>
       <div>
-        <Button asChild>
-          <Link href={`/products/${product.id}`}>향수 보기</Link>
-        </Button>
         {vial && (
           <Button
-            variant="outline"
             disabled={bag.busy}
             onClick={() =>
-              void bag.add([vial.id], "시향 병을 장바구니에 담았어요.")
+              void bag.add([vial.id], "시향용 향수를 장바구니에 담았습니다.")
             }
           >
-            시향 병 담기 {vial.priceLabel}
+            시향용 향수 담기 · {vial.priceLabel}
           </Button>
         )}
+        <Button variant="outline" asChild>
+          <Link href={`/products/${product.id}`}>
+            {bottles.length ? "본품 상세" : "향수 상세"}
+          </Link>
+        </Button>
       </div>
     </div>
   );

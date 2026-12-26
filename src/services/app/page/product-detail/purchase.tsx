@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { ProductView, SkuView } from "@/lib/commerce";
 import { formatMoney } from "@/lib/commerce";
-import { bottlePrice, isVial, vialOf } from "@/lib/scent";
+import { bottlesOf, optionName, vialOf } from "@/lib/scent";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { Stepper } from "@/services/app/_components/stepper";
@@ -35,9 +35,8 @@ export function Purchase({
   // 처음에는 살 수 있는 가장 작은 병을 골라 둔다. 시향 병은 직접 고른다.
   const [skuId, setSkuId] = useState(
     () =>
-      product.skus
-        .filter((item) => item.active && item.available > 0 && !isVial(item))
-        .toSorted((a, b) => a.price - b.price)[0]?.id ?? "",
+      bottlesOf(product).toSorted((a, b) => a.price - b.price)[0]?.id ??
+      vialOf(product)?.id ?? "",
   );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -64,7 +63,7 @@ export function Purchase({
   }
   const done = added && (
     <p role="status" className="ha-added">
-      장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
+      장바구니에 담았습니다. <Link href="/cart">장바구니 보기</Link>
     </p>
   );
   const options = (
@@ -95,7 +94,7 @@ export function Purchase({
                     style={{ background: swatchColor(product, item) }}
                   />
                 )}
-                <span>{item.optionLabel || item.code}</span>{" "}
+                <span>{optionName(item.optionLabel) || item.code}</span>{" "}
                 <b>{soldOut ? "품절" : item.priceLabel}</b>
               </Button>
             );
@@ -128,20 +127,20 @@ export function Purchase({
             disabled={!ready}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button
             size="lg"
             disabled={!ready}
             onClick={() => void submit(true)}
           >
-            구매하기
+            담고 장바구니 보기
           </Button>
         </div>
       )}
       {vialOf(product) && (
         <Link className="ha-try" href={`/samples?pick=${product.id}`}>
-          처음이라면 시향 세트로 먼저 맡아 보기
+          이 향을 포함해 시향 세트 구성하기
         </Link>
       )}
     </div>
@@ -150,7 +149,7 @@ export function Purchase({
     <>
       {done}
       <div className="shop-buy-bar">
-        <span>{bottlePrice(product)}</span>
+        <span>{sku && formatMoney(sku.price * quantity)}</span>
         <Button size="lg" disabled={!canBuy} onClick={() => setOpen(true)}>
           {canBuy ? "옵션 선택" : "품절"}
         </Button>

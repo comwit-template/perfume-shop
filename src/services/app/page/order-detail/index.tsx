@@ -1,4 +1,5 @@
 "use client";
+import { optionName } from "@/lib/scent";
 import { useOrders } from "@/services/app/state/orders";
 import { ScentName } from "@/services/app/_components/scent-name";
 import { Button } from "@/lib/components/ui/button";
@@ -49,9 +50,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
                 <ScentName name={item.name} />
               </h2>
               <p>
-                {item.optionLabel} · {item.quantity}개
+                {optionName(item.optionLabel)} · {item.quantity}개
               </p>
-              <strong>{item.priceLabel}</strong>
+              <strong>
+                {item.quantity > 1 && "개당 "}
+                {item.priceLabel}
+              </strong>
             </div>
           </li>
         ))}
@@ -66,14 +70,23 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div>
-          <dt>총 결제금액</dt>
+          <dt>총 주문 금액</dt>
           <dd>{order.totalLabel}</dd>
         </div>
         <div>
-          <dt>배송지</dt>
-          <dd>
-            {order.address.address} {order.address.detail}
-          </dd>
+          {order.status === "sample" ? (
+            <>
+              <dt>저장 위치</dt>
+              <dd>이 브라우저에만 저장</dd>
+            </>
+          ) : (
+            <>
+              <dt>배송지</dt>
+              <dd>
+                {order.address.address} {order.address.detail}
+              </dd>
+            </>
+          )}
         </div>
         {order.shipment && (
           <div>

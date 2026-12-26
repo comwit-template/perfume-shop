@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ProductView } from "@/lib/commerce";
-import { bottlePrice, splitDescription } from "@/lib/scent";
+import { bottlePrice, bottlesOf, splitDescription, vialOf } from "@/lib/scent";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { ScentName } from "./scent-name";
 
@@ -14,7 +14,7 @@ import { ScentName } from "./scent-name";
 export function ProductCard({ product }: { product: ProductView }) {
   const image = product.images[0];
   const { lit, color } = product.detail.room;
-  const soldOut = !product.skus.some((sku) => sku.active && sku.available > 0);
+  const vial = vialOf(product);
   return (
     <Link href={`/products/${product.id}`} className="ha-card">
       <span className="ha-card-photo" style={{ backgroundColor: color }}>
@@ -47,7 +47,10 @@ export function ProductCard({ product }: { product: ProductView }) {
         {splitDescription(product.description).lead}
       </span>
       <span className="ha-card-price">
-        {soldOut ? "품절" : bottlePrice(product)}
+        {bottlePrice(product)}
+        {vial && bottlesOf(product).length > 0 && (
+          <span className="block">시향용 {vial.priceLabel}</span>
+        )}
       </span>
     </Link>
   );

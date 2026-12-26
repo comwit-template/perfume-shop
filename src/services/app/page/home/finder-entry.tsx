@@ -11,9 +11,9 @@ export function FinderEntry() {
         <i className="ha-latin" lang="en">
           What time is it?
         </i>{" "}
-        <span>지금 창밖이 어때요?</span>
+        <span>언제 뿌릴 향을 찾으세요?</span>
       </h2>
-      <p>시간, 날씨, 머물고 싶은 방을 고르면 어울리는 향 세 개를 찾아요.</p>
+      <p>시간대와 날씨, 마음에 드는 방에 맞춰 세 가지 향을 추천합니다.</p>
       <ul>
         {SCENT_TIMES.map((time) => (
           <li key={time}>

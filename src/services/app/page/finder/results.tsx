@@ -6,6 +6,7 @@ import { Button } from "@/lib/components/ui/button";
 import {
   bottlePrice,
   findScents,
+  SET_SIZE,
   splitDescription,
   vialOf,
   type ScentAnswers,
@@ -29,9 +30,9 @@ export function Results({
     <section className="ha-results">
       <h1>
         <i className="ha-latin" lang="en">
-          Your three rooms
+          {found.length === SET_SIZE ? "Your three rooms" : "Your rooms"}
         </i>{" "}
-        <span>이 세 방에 불을 켰어요</span>
+        <span>추천 향수 {found.length}종</span>
       </h1>
       <ol>
         {found.map(({ product, reason }) => (
@@ -47,34 +48,44 @@ export function Results({
                 </strong>
                 <em>{splitDescription(product.description).lead}</em>
                 <span>{reason}</span>
-                <b>{bottlePrice(product)}</b>
+                <b>
+                  {bottlePrice(product)}
+                  {vialOf(product) && (
+                    <span className="block">
+                      시향용 {vialOf(product)?.priceLabel}
+                    </span>
+                  )}
+                </b>
               </span>
             </Link>
           </li>
         ))}
       </ol>
       <div className="ha-results-actions">
-        {vials.length > 0 && (
+        {vials.length === SET_SIZE && (
           <Button
             size="lg"
             disabled={bag.busy}
             onClick={() =>
               void bag.add(
                 vials.map((vial) => vial.id),
-                "시향 세트를 장바구니에 담았어요.",
+                "시향 세트를 장바구니에 담았습니다.",
               )
             }
           >
-            시향 병 {vials.length}개 담기 {formatMoney(total)}
+            시향 세트 {SET_SIZE}종 담기 · {formatMoney(total)}
           </Button>
         )}
         <Button size="lg" variant="outline" asChild>
           <Link
             href={
-              "/samples?pick=" + found.map(({ product }) => product.id).join(",")
+              "/samples?pick=" +
+              found.map(({ product }) => product.id).join(",")
             }
           >
-            다른 방으로 바꾸기
+            {vials.length === SET_SIZE
+              ? "시향 세트 구성 변경"
+              : "시향 세트 직접 고르기"}
           </Link>
         </Button>
         <Link href="/finder" scroll={false}>

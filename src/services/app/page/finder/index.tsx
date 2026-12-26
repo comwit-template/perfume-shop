@@ -7,7 +7,7 @@ import {
   SCENT_WEATHERS,
   type ProductView,
 } from "@/lib/commerce";
-import { VIAL, type ScentAnswers } from "@/lib/scent";
+import type { ScentAnswers } from "@/lib/scent";
 import { useCatalog } from "@/services/app/state/catalog";
 import { RoomPhoto } from "@/services/app/_components/room-photo";
 import { ScentName } from "@/services/app/_components/scent-name";
@@ -66,7 +66,7 @@ function Steps({ query }: { query: Awaited<Props["searchParams"]> }) {
         <WindowQuestion
           key="time"
           latin="What time is it?"
-          title="지금 몇 시쯤이에요?"
+          title="언제 뿌릴 향을 찾으세요?"
           initial="저녁"
           options={SCENT_TIMES.map((value) => ({
             value,
@@ -78,7 +78,7 @@ function Steps({ query }: { query: Awaited<Props["searchParams"]> }) {
         <WindowQuestion
           key="weather"
           latin="And the weather?"
-          title="창밖 날씨는 어때요?"
+          title="어떤 날씨를 떠올리셨나요?"
           initial="맑음"
           options={SCENT_WEATHERS.map((value) => ({
             value,
@@ -143,7 +143,7 @@ function Doors({
         ))}
       </ul>
       {!products.length && (
-        <p>방 사진이 있는 향수를 등록하면 여기에 나와요. ({VIAL} 포함)</p>
+        <p>지금은 추천할 향수가 없습니다. <Link href="/products">전체 향수 보기</Link></p>
       )}
     </section>
   );

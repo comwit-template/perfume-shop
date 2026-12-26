@@ -29,7 +29,7 @@ export default function Samples({ searchParams }: Props) {
             <i className="ha-latin" lang="en">
               Three keys
             </i>{" "}
-            <span>세 방의 향을 먼저 맡아 봐요</span>
+            <span>시향 세트 · 세 가지 향을 한 병씩</span>
           </h1>
         </header>
         <Suspense>
@@ -64,8 +64,7 @@ function Builder({ pick }: { pick: string }) {
     }),
   ).data.items.filter((product) => product.skus.some(isVial));
   const [chosen, setChosen] = useState<string[]>(() =>
-    pick
-      .split(",")
+    [...new Set(pick.split(","))]
       .filter((id) => products.some((p) => p.id === id && vialOf(p)))
       .slice(0, SET_SIZE),
   );
@@ -86,7 +85,7 @@ function Builder({ pick }: { pick: string }) {
     );
 
   if (!products.length)
-    return <p className="ha-samples-empty">시향 병을 준비하고 있어요.</p>;
+    return <p className="ha-samples-empty">지금은 고를 수 있는 시향용 향수가 없습니다.</p>;
   return (
     <div className="ha-builder">
       <div className="ha-tray">
@@ -125,18 +124,18 @@ function Builder({ pick }: { pick: string }) {
         </ol>
         <Button
           size="lg"
-          disabled={left > 0 || bag.busy}
+          disabled={vials.length !== SET_SIZE || bag.busy}
           onClick={async () => {
             const added = await bag.add(
               vials.map((vial) => vial.id),
-              "시향 세트를 장바구니에 담았어요.",
+              "시향 세트를 장바구니에 담았습니다.",
             );
             if (added) setChosen([]);
           }}
         >
           {left > 0
-            ? `${left}개 더 골라 주세요`
-            : `시향 세트 담기 ${formatMoney(total)}`}
+            ? `${left}종 더 선택`
+            : `시향 세트 담기 · ${formatMoney(total)}`}
         </Button>
       </div>
       <ul className="ha-keys">
